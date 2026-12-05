@@ -322,7 +322,7 @@ const projects = [
     image: patentagility,
     source_code_link:
       "https://github.com/samratjha96/NLP-Based-Patent-Specification-And-Claim-Analysis",
-    demo_link: "https://patentagility-demo.zasamrat.workers.dev",
+    demo_link: "https://patentagility.vasukiworks.com",
   },
   {
     name: "Wordduel",
