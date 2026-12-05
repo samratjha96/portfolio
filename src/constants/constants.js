@@ -289,7 +289,7 @@ const projects = [
     description:
       "Agentic intelligence for the physical world. Ask about anything from census data to wildfires to flood risk. Built for agencies, militaries and real estate developers making data-driven decisions in the AI age.",
     image: terrabrief,
-    demo_link: "https://terrabrief.zasamrat.workers.dev",
+    demo_link: "https://terrabrief.vasukiworks.com",
   },
   {
     name: "Today's Tech",
