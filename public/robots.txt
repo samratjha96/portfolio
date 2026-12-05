@@ -1,5 +1,5 @@
 User-Agent: *
-Disallow:
+Disallow: /cdn-cgi/
 
 Sitemap: https://www.samratjha.com/sitemap.xml
 Llms-Txt: https://www.samratjha.com/llms.txt

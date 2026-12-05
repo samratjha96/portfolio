@@ -24,15 +24,18 @@ function getBlogSlugs() {
 // Routes to prerender (trailing slashes match canonical URLs and avoid Apache directory redirects)
 const routes = ["/", "/blog/", ...getBlogSlugs().map((slug) => `/blog/${slug}/`)];
 
-// Simple static file server
-function startServer() {
+// Simple static file server. Keep the un-prerendered index.html in memory so
+// writing dist/index.html for "/" does not pollute subsequent SPA routes.
+function startServer(indexTemplate) {
   return new Promise((resolve) => {
     const server = createServer((req, res) => {
       let filePath = join(DIST_DIR, req.url === "/" ? "index.html" : req.url);
 
-      // For SPA routes, serve index.html
-      if (!existsSync(filePath) || !filePath.includes(".")) {
-        filePath = join(DIST_DIR, "index.html");
+      // For SPA routes, serve the clean Vite index.html template
+      if (req.url === "/" || !existsSync(filePath) || !filePath.includes(".")) {
+        res.setHeader("Content-Type", "text/html");
+        res.end(indexTemplate);
+        return;
       }
 
       try {
@@ -64,7 +67,8 @@ async function prerender() {
   console.log("Starting prerender...");
   console.log(`Routes to prerender: ${routes.length}`);
 
-  const server = await startServer();
+  const indexTemplate = readFileSync(join(DIST_DIR, "index.html"));
+  const server = await startServer(indexTemplate);
   const browser = await puppeteer.launch({
     headless: true,
     args: ["--no-sandbox", "--disable-setuid-sandbox"],

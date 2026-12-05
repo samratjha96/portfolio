@@ -148,9 +148,15 @@ const PostRail = ({ toc, title, minutes, url, markdown }) => {
           >
             LinkedIn
           </a>
-          <a className="branch" href={`mailto:?subject=${encodeURIComponent(title)}&body=${share}`}>
+          <button
+            type="button"
+            className="branch"
+            onClick={() => {
+              window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${share}`;
+            }}
+          >
             Email
-          </a>
+          </button>
           <CopyButton label="Copy URL" getText={() => url} />
           <CopyButton label="Copy markdown" getText={() => `# ${title}\n\n${markdown}`} />
         </div>
