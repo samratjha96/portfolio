@@ -338,7 +338,7 @@ const projects = [
       "A retro-styled nature sound tuner that streams bird songs from around the world. Features real-time spectrogram visualization and region-based browsing",
     image: birdRadio,
     source_code_link: "https://github.com/samratjha96/BirdRadio",
-    demo_link: "https://bird-radio.pages.dev/",
+    demo_link: "https://birdradio.vasukiworks.com",
   },
   {
     name: "Which Card",
@@ -346,7 +346,7 @@ const projects = [
       "Find the best credit card for every purchase. Search by merchant or category, compare rewards, and maximize your cashback with smart category disambiguation",
     image: whichCard,
     source_code_link: "https://github.com/samratjha96/which-card",
-    demo_link: "https://which-card.pages.dev",
+    demo_link: "https://whichcard.vasukiworks.com",
   },
   {
     name: "Space Selfie",
