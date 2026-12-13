@@ -9,9 +9,9 @@ import benchmarkChart from "../../assets/optimized/prompt-cache-benchmark.webp";
 import affinityDiagram from "../../assets/optimized/prompt-cache-affinity-routing.webp";
 import twoTierDiagram from "../../assets/optimized/baseten-two-tier-routing.webp";
 
-If you live in [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) or [Codex CLI](https://github.com/openai/codex), prompt caching is a solved problem you never have to think about.
+If you live in [Claude Code](https://code.claude.com/docs/en/overview) or [Codex CLI](https://github.com/openai/codex), prompt caching is a solved problem you never have to think about.
 
-And you really don't want to think about it, because coding agents are abusive without it. A 25-step bug hunt that grows from 20,000 to 100,000 tokens sends 1.5 million input tokens over the run. 1.4 million of those tokens are the exact same conversation history resent on every step. When prompt caching works, the GPU keeps the key-value (KV) attention state from earlier turns in VRAM and only runs prefill on the new tool output at the tail. At a 90% cache discount on [Anthropic](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching) and [OpenAI](https://platform.openai.com/docs/guides/prompt-caching), you pay for 240,000 tokens instead of 1.5 million.
+And you really don't want to think about it, because coding agents are abusive without it. A 25-step bug hunt that grows from 20,000 to 100,000 tokens sends 1.5 million input tokens over the run. 1.4 million of those tokens are the exact same conversation history resent on every step. When prompt caching works, the GPU keeps the key-value (KV) attention state from earlier turns in VRAM and only runs prefill on the new tool output at the tail. At a 90% cache discount on [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and [OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching), you pay for 240,000 tokens instead of 1.5 million.
 
 When you talk straight to Anthropic or OpenAI from their own CLI, the harness and the API handle all of that behind your back.
 
@@ -203,8 +203,8 @@ If you run AI infrastructure inside a company, open your token monitoring dashbo
 - [Baseten: 2x faster inference with KV cache-aware routing](https://www.baseten.co/blog/how-baseten-achieved-2x-faster-inference-with-nvidia-dynamo/)
 - [Cloudflare: High-performance LLMs on Workers AI](https://blog.cloudflare.com/high-performance-llms/)
 - [Fireworks AI: Prompt caching](https://docs.fireworks.ai/guides/prompt-caching)
-- [OpenAI: Prompt caching](https://platform.openai.com/docs/guides/prompt-caching)
-- [Anthropic: Prompt caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)
+- [OpenAI: Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+- [Anthropic: Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
 - [OpenRouter: Prompt caching](https://openrouter.ai/docs/guides/best-practices/prompt-caching)
 - [LiteLLM PR #41033: Configurable provider affinity header mapping](https://github.com/BerriAI/litellm/pull/41033)
 - [LiteLLM Issue #34766: Derive a session key from request content](https://github.com/BerriAI/litellm/issues/34766)

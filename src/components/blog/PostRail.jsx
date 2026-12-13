@@ -132,22 +132,32 @@ const PostRail = ({ toc, title, minutes, url, markdown }) => {
 
         <div className="rail-share">
           <div className="label">Share</div>
-          <a
+          <button
+            type="button"
             className="branch"
-            href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${share}`}
-            target="_blank"
-            rel="noopener noreferrer"
+            onClick={() => {
+              window.open(
+                `https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${share}`,
+                "_blank",
+                "noopener,noreferrer",
+              );
+            }}
           >
             X
-          </a>
-          <a
+          </button>
+          <button
+            type="button"
             className="branch"
-            href={`https://www.linkedin.com/sharing/share-offsite/?url=${share}`}
-            target="_blank"
-            rel="noopener noreferrer"
+            onClick={() => {
+              window.open(
+                `https://www.linkedin.com/sharing/share-offsite/?url=${share}`,
+                "_blank",
+                "noopener,noreferrer",
+              );
+            }}
           >
             LinkedIn
-          </a>
+          </button>
           <button
             type="button"
             className="branch"

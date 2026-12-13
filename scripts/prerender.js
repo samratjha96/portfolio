@@ -79,12 +79,14 @@ async function prerender() {
       console.log(`Prerendering: ${route}`);
 
       const page = await browser.newPage();
+      await page.bringToFront();
 
-      // Block unnecessary resources for faster rendering
+      // Block external requests and non-essential assets so third-party scripts
+      // (Umami, YouTube) don't slow down prerender or leak into static HTML.
       await page.setRequestInterception(true);
       page.on("request", (req) => {
         const type = req.resourceType();
-        if (["image", "font", "media"].includes(type)) {
+        if (!req.url().startsWith(`http://localhost:${PORT}`) || ["image", "font", "media"].includes(type)) {
           req.abort();
         } else {
           req.continue();
@@ -96,9 +98,15 @@ async function prerender() {
         timeout: 30000,
       });
 
-      // Wait a bit for React to fully render
-      await page.waitForSelector("#root", { timeout: 10000 });
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      // Wait for React to mount content and, on blog routes, for react-helmet-async
+      // to flush head tags (it commits via requestAnimationFrame).
+      await page.waitForFunction(() => document.querySelector("#root")?.children.length > 0, {
+        timeout: 10000,
+      });
+      if (route.startsWith("/blog")) {
+        await page.waitForSelector('link[rel="canonical"][data-rh="true"]', { timeout: 10000 });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
 
       // Remove static index.html meta tags that react-helmet-async has overridden.
       // Helmet appends tags with data-rh="true" but doesn't remove the static ones,
@@ -139,6 +147,18 @@ async function prerender() {
         document.querySelectorAll("[data-client-only]").forEach((el) => el.replaceChildren());
       });
 
+      const expectedCanonical = `https://www.samratjha.com${route}`;
+      const actualCanonicals = await page.evaluate(() =>
+        Array.from(document.head.querySelectorAll('link[rel="canonical"]')).map((el) =>
+          el.getAttribute("href"),
+        ),
+      );
+      if (actualCanonicals.length !== 1 || actualCanonicals[0] !== expectedCanonical) {
+        throw new Error(
+          `Prerender canonical mismatch on ${route}: expected [${expectedCanonical}], got [${actualCanonicals.join(", ")}]`,
+        );
+      }
+
       // Get the rendered HTML
       const html = await page.content();
 
@@ -163,8 +183,12 @@ async function prerender() {
     console.log("\nPrerendering complete!");
   } finally {
     await browser.close();
+    server.closeAllConnections?.();
     server.close();
   }
 }
 
-prerender().catch(console.error);
+prerender().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
