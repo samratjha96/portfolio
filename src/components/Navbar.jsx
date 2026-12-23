@@ -45,6 +45,8 @@ const Navbar = () => {
           <img
             src={personalLogo}
             alt="logo"
+            width={36}
+            height={36}
             className="w-9 h-9 object-contain"
           />
           <p className="text-white text-[18px] font-semibold cursor-pointer">
@@ -76,6 +78,8 @@ const Navbar = () => {
           <img
             src={toggle ? close : menu}
             alt="menu"
+            width={28}
+            height={28}
             className="w-[28px] h-[28px] object-contain cursor-pointer"
             onClick={() => setToggle(!toggle)}
           />

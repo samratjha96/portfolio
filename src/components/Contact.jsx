@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 
 import { styles } from "../styles";
-import { EarthCanvas } from "./canvas";
 import { SectionWrapper } from "../hoc";
 import { slideIn } from "../utils/motion";
+
+const EarthCanvas = lazy(() => import("./canvas/Earth"));
 
 const WEB3FORMS_KEY = "93d0e20c-3f99-44c1-98ab-0b1d8db713c4";
 
@@ -16,6 +17,19 @@ const Contact = () => {
   });
   const [loading, setLoading] = useState(false);
   const [sentEmail, setSentEmail] = useState(false);
+  const [showEarth, setShowEarth] = useState(false);
+  const earthHost = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setShowEarth(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "300px" });
+    observer.observe(earthHost.current);
+    return () => observer.disconnect();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -120,10 +134,11 @@ const Contact = () => {
       </motion.div>
 
       <motion.div
+        ref={earthHost}
         variants={slideIn("right", "tween", 0.2, 1)}
         className="xl:flex-1 xl:h-auto md:h-[550px] h-[350px]"
       >
-        <EarthCanvas />
+        <Suspense fallback={null}>{showEarth && <EarthCanvas />}</Suspense>
       </motion.div>
     </div>
   );

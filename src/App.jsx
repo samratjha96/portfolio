@@ -1,6 +1,12 @@
 import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router";
-import { Contact, Experience, Hero, Navbar, Media, Projects, Tech } from "./components";
+import Contact from "./components/Contact";
+import Experience from "./components/Experience";
+import Hero from "./components/Hero";
+import Navbar from "./components/Navbar";
+import Media from "./components/Media";
+import Projects from "./components/Projects";
+import Tech from "./components/Tech";
 import { BlogList, BlogPost } from "./components/blog";
 import HomeMeta from "./components/HomeMeta";
 

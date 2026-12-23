@@ -8,6 +8,8 @@ import BlogLayout, { PostRow } from "./BlogLayout";
 import { formatDate, posts } from "../../blog/posts";
 
 const SITE_URL = "https://www.samratjha.com";
+const BLOG_URL = `${SITE_URL}/blog/`;
+const SOCIAL_IMAGE = `${SITE_URL}/personalLogo.png`;
 
 const blogListSchema = {
   "@context": "https://schema.org",
@@ -15,7 +17,7 @@ const blogListSchema = {
   name: "Blog | Samrat Jha",
   description:
     "Technical blog posts on AI, infrastructure, web development, and software engineering by Samrat Jha.",
-  url: `${SITE_URL}/blog/`,
+  url: BLOG_URL,
   author: {
     "@type": "Person",
     name: "Samrat Jha",
@@ -56,20 +58,26 @@ const BlogList = () => {
           name="description"
           content="Technical blog posts on AI, infrastructure, web development, and software engineering by Samrat Jha."
         />
-        <link rel="canonical" href={`${SITE_URL}/blog/`} />
+        <link rel="canonical" href={BLOG_URL} />
 
         {/* Open Graph */}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content={`${SITE_URL}/blog/`} />
+        <meta property="og:url" content={BLOG_URL} />
         <meta property="og:title" content="Blog | Samrat Jha" />
         <meta
           property="og:description"
           content="Technical blog posts on AI, infrastructure, web development, and software engineering."
         />
         <meta property="og:site_name" content="Samrat Jha" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:image" content={SOCIAL_IMAGE} />
+        <meta property="og:image:width" content="512" />
+        <meta property="og:image:height" content="512" />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary" />
+        <meta name="twitter:url" content={BLOG_URL} />
+        <meta name="twitter:image" content={SOCIAL_IMAGE} />
         <meta name="twitter:title" content="Blog | Samrat Jha" />
         <meta
           name="twitter:description"
