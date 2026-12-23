@@ -479,6 +479,7 @@ export function mountRack(host, names) {
     FIT = null;
   function measure() {
     const b = host.getBoundingClientRect();
+    if (!b.width || !b.height) return false;
     W = b.width;
     Hh = b.height;
     let x0 = Infinity,
@@ -504,6 +505,7 @@ export function mountRack(host, names) {
       cx = (x0 + x1) / 2,
       cy = (y0 + y1) / 2;
     FIT = [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, 1, 0, -sx * cx, -sy * cy, 0, 1];
+    return true;
   }
   function pose() {
     const yaw = YAW + (reduce ? 0 : SWAY * Math.sin((view.t / PERIOD) * 2 * Math.PI)) + view.tx;
@@ -660,15 +662,14 @@ export function mountRack(host, names) {
     return [i === state.pulled ? 0.07 : state.near ? 0.012 : 0, hot ? 1 : state.near ? 0.35 : 0];
   };
 
-  measure();
-  poster();
-  place(pose().mvp);
-  const ro = new ResizeObserver(() => {
-    measure();
+  const updateSize = () => {
+    if (!measure()) return;
     poster();
     place(pose().mvp);
     state.resize();
-  });
+  };
+  updateSize();
+  const ro = new ResizeObserver(updateSize);
   ro.observe(host);
   observers.push(ro);
 
@@ -762,6 +763,7 @@ export function mountRack(host, names) {
       canvas.height = Math.max(1, Math.round(Hh * dpr));
     }
     function draw() {
+      if (!FIT) return;
       const { m, mvp } = pose();
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -827,6 +829,7 @@ export function mountRack(host, names) {
       (e) => {
         if (e.pointerType !== "mouse" || reduce || !visible || state.hold) return;
         const b = host.getBoundingClientRect();
+        if (!b.width || !b.height) return;
         const nx = Math.max(-1, Math.min(1, ((e.clientX - b.left) / b.width) * 2 - 1));
         const ny = Math.max(-1, Math.min(1, ((e.clientY - b.top) / b.height) * 2 - 1));
         const near =
