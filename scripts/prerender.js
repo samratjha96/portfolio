@@ -79,9 +79,12 @@ async function checkHead(page, route, html = null) {
       }
       if (el.localName === "meta") {
         const names = [el.getAttribute("name"), el.getAttribute("property")];
-        key = names.map((value) => value?.toLowerCase()).find((value) =>
-          value === "description" || value?.startsWith("og:") || value?.startsWith("twitter:"),
-        );
+        key = names
+          .map((value) => value?.toLowerCase())
+          .find(
+            (value) =>
+              value === "description" || value?.startsWith("og:") || value?.startsWith("twitter:")
+          );
       }
       if (!key) continue;
       if (seen.has(key)) duplicates.add(key);
@@ -90,10 +93,13 @@ async function checkHead(page, route, html = null) {
     return { canonical, duplicates: [...duplicates] };
   }, html);
 
-  if (duplicates.length) throw new Error(`Duplicate metadata on ${route}: ${duplicates.join(", ")}`);
+  if (duplicates.length)
+    throw new Error(`Duplicate metadata on ${route}: ${duplicates.join(", ")}`);
   const expected = route === "/404.html" ? [] : [`https://www.samratjha.com${route}`];
   if (canonical.length !== expected.length || canonical[0] !== expected[0]) {
-    throw new Error(`Prerender canonical mismatch on ${route}: expected [${expected}], got [${canonical}]`);
+    throw new Error(
+      `Prerender canonical mismatch on ${route}: expected [${expected}], got [${canonical}]`
+    );
   }
 }
 
@@ -120,7 +126,10 @@ async function prerender() {
       await page.setRequestInterception(true);
       page.on("request", (req) => {
         const type = req.resourceType();
-        if (!req.url().startsWith(`http://localhost:${PORT}`) || ["image", "font", "media"].includes(type)) {
+        if (
+          !req.url().startsWith(`http://localhost:${PORT}`) ||
+          ["image", "font", "media"].includes(type)
+        ) {
           req.abort();
         } else {
           req.continue();
@@ -139,23 +148,29 @@ async function prerender() {
       });
       await checkHead(page, route);
 
-      await page.evaluate((path, template) => {
-        document.querySelector("#root").dataset.prerenderedRoute = path;
-        // The live app must load its own player scripts and modulepreloads. Keep only
-        // references from Vite's template, not the ones injected in the snapshot browser.
-        const assetSelector = 'script[src], link[rel="modulepreload"]';
-        const head = new DOMParser().parseFromString(template, "text/html").head;
-        const url = (el) => el.getAttribute("src") ?? el.getAttribute("href");
-        const templateAssets = new Set([...head.querySelectorAll(assetSelector)].map(url));
-        document.head.querySelectorAll(assetSelector).forEach((el) => {
-          if (!templateAssets.has(url(el))) el.remove();
-        });
-        document.head
-          .querySelectorAll('title, link[rel="canonical"], meta[name]:not([name="viewport"]), meta[property]')
-          .forEach((el) => el.setAttribute("data-prerendered-meta", ""));
-        // Client-only widgets build their own DOM after mount; a snapshot is inert without script.
-        document.querySelectorAll("[data-client-only]").forEach((el) => el.replaceChildren());
-      }, route, indexTemplate.toString("utf8"));
+      await page.evaluate(
+        (path, template) => {
+          document.querySelector("#root").dataset.prerenderedRoute = path;
+          // The live app must load its own player scripts and modulepreloads. Keep only
+          // references from Vite's template, not the ones injected in the snapshot browser.
+          const assetSelector = 'script[src], link[rel="modulepreload"]';
+          const head = new DOMParser().parseFromString(template, "text/html").head;
+          const url = (el) => el.getAttribute("src") ?? el.getAttribute("href");
+          const templateAssets = new Set([...head.querySelectorAll(assetSelector)].map(url));
+          document.head.querySelectorAll(assetSelector).forEach((el) => {
+            if (!templateAssets.has(url(el))) el.remove();
+          });
+          document.head
+            .querySelectorAll(
+              'title, link[rel="canonical"], meta[name]:not([name="viewport"]), meta[property]'
+            )
+            .forEach((el) => el.setAttribute("data-prerendered-meta", ""));
+          // Client-only widgets build their own DOM after mount; a snapshot is inert without script.
+          document.querySelectorAll("[data-client-only]").forEach((el) => el.replaceChildren());
+        },
+        route,
+        indexTemplate.toString("utf8")
+      );
 
       // Get the rendered HTML
       const html = await page.content();

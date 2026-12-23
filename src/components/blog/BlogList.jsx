@@ -108,7 +108,9 @@ const BlogList = () => {
             {rest.map((post) => (
               <PostRow key={post.slug} post={post} />
             ))}
-            {results.length === 0 && <p className="blog-empty mono">{`No posts match "${query}".`}</p>}
+            {results.length === 0 && (
+              <p className="blog-empty mono">{`No posts match "${query}".`}</p>
+            )}
           </div>
         </div>
       </BlogLayout>

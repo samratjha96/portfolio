@@ -85,7 +85,11 @@ const PostRail = ({ toc, title, minutes, url, markdown }) => {
 
   return (
     <>
-      <div className="top-progress" style={{ transform: `scaleX(${pct / 100})` }} aria-hidden="true" />
+      <div
+        className="top-progress"
+        style={{ transform: `scaleX(${pct / 100})` }}
+        aria-hidden="true"
+      />
       <aside className="rail">
         <div className={`rail-title${titleOn ? " on" : ""}`} aria-hidden={!titleOn}>
           {title}
@@ -98,7 +102,10 @@ const PostRail = ({ toc, title, minutes, url, markdown }) => {
               const open = group.subs.some((sub) => sub.index === active) || group.index === active;
               return (
                 <div key={group.id}>
-                  <a href={`#${group.id}`} className={`branch${group.index === active ? " on" : ""}`}>
+                  <a
+                    href={`#${group.id}`}
+                    className={`branch${group.index === active ? " on" : ""}`}
+                  >
                     {group.text}
                   </a>
                   {group.subs.length > 0 && (
@@ -123,7 +130,12 @@ const PostRail = ({ toc, title, minutes, url, markdown }) => {
           </nav>
         )}
 
-        <div className="rail-progress" role="progressbar" aria-label="Reading progress" aria-valuenow={pct}>
+        <div
+          className="rail-progress"
+          role="progressbar"
+          aria-label="Reading progress"
+          aria-valuenow={pct}
+        >
           <b>{"▓".repeat(filled)}</b>
           {"░".repeat(CELLS - filled)}
           <span>{`${String(pct).padStart(2, "0")}%`}</span>
@@ -139,7 +151,7 @@ const PostRail = ({ toc, title, minutes, url, markdown }) => {
               window.open(
                 `https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${share}`,
                 "_blank",
-                "noopener,noreferrer",
+                "noopener,noreferrer"
               );
             }}
           >
@@ -152,7 +164,7 @@ const PostRail = ({ toc, title, minutes, url, markdown }) => {
               window.open(
                 `https://www.linkedin.com/sharing/share-offsite/?url=${share}`,
                 "_blank",
-                "noopener,noreferrer",
+                "noopener,noreferrer"
               );
             }}
           >

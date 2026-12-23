@@ -49,9 +49,7 @@ const Navbar = () => {
             height={36}
             className="w-9 h-9 object-contain"
           />
-          <p className="text-white text-[18px] font-semibold cursor-pointer">
-            Samrat Jha
-          </p>
+          <p className="text-white text-[18px] font-semibold cursor-pointer">Samrat Jha</p>
         </Link>
         <ul className="list-none hidden sm:flex flex-row gap-10">
           {navLinks.map((link) => (
