@@ -148,7 +148,7 @@ export function useDitherCanvas(color, dotScale) {
         renderDots(ctx, dotsRef.current, color, window.devicePixelRatio || 1);
       }
     },
-    [color],
+    [color]
   );
 
   const handlePointerMove = useCallback(
@@ -160,7 +160,7 @@ export function useDitherCanvas(color, dotScale) {
       mouseRef.current.active = true;
       startLoop();
     },
-    [startLoop],
+    [startLoop]
   );
 
   const handlePointerLeave = useCallback(() => {

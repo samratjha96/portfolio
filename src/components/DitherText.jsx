@@ -1,9 +1,5 @@
 import { useEffect, useCallback } from "react";
-import {
-  useDitherCanvas,
-  samplePixels,
-  createDotSystem,
-} from "./dither/useDitherCanvas";
+import { useDitherCanvas, samplePixels, createDotSystem } from "./dither/useDitherCanvas";
 
 function sampleTextDots(text, font, color, width, height, scale, dpr) {
   const offscreen = document.createElement("canvas");
@@ -16,8 +12,7 @@ function sampleTextDots(text, font, color, width, height, scale, dpr) {
   ctx.textBaseline = "top";
 
   const metrics = ctx.measureText(text);
-  const textHeight =
-    metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+  const textHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
   const x = (width - metrics.width) / 2;
   const y = (height - textHeight) / 2;
   ctx.fillText(text, x, y);
@@ -27,14 +22,11 @@ function sampleTextDots(text, font, color, width, height, scale, dpr) {
   return samplePixels(imageData, offscreen.width, offscreen.height, step, dpr);
 }
 
-const DitherText = ({
-  text,
-  className = "",
-  color = "#915eff",
-  dotScale = 2,
-}) => {
-  const { canvasRef, setDots, handlePointerMove, handlePointerLeave } =
-    useDitherCanvas(color, dotScale);
+const DitherText = ({ text, className = "", color = "#915eff", dotScale = 2 }) => {
+  const { canvasRef, setDots, handlePointerMove, handlePointerLeave } = useDitherCanvas(
+    color,
+    dotScale
+  );
 
   const rebuild = useCallback(() => {
     const canvas = canvasRef.current;
