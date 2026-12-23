@@ -91,7 +91,7 @@ async function checkHead(page, route, html = null) {
   }, html);
 
   if (duplicates.length) throw new Error(`Duplicate metadata on ${route}: ${duplicates.join(", ")}`);
-  const expected = [`https://www.samratjha.com${route}`];
+  const expected = route === "/404.html" ? [] : [`https://www.samratjha.com${route}`];
   if (canonical.length !== expected.length || canonical[0] !== expected[0]) {
     throw new Error(`Prerender canonical mismatch on ${route}: expected [${expected}], got [${canonical}]`);
   }
@@ -139,14 +139,23 @@ async function prerender() {
       });
       await checkHead(page, route);
 
-      await page.evaluate((path) => {
+      await page.evaluate((path, template) => {
         document.querySelector("#root").dataset.prerenderedRoute = path;
+        // The live app must load its own player scripts and modulepreloads. Keep only
+        // references from Vite's template, not the ones injected in the snapshot browser.
+        const assetSelector = 'script[src], link[rel="modulepreload"]';
+        const head = new DOMParser().parseFromString(template, "text/html").head;
+        const url = (el) => el.getAttribute("src") ?? el.getAttribute("href");
+        const templateAssets = new Set([...head.querySelectorAll(assetSelector)].map(url));
+        document.head.querySelectorAll(assetSelector).forEach((el) => {
+          if (!templateAssets.has(url(el))) el.remove();
+        });
         document.head
           .querySelectorAll('title, link[rel="canonical"], meta[name]:not([name="viewport"]), meta[property]')
           .forEach((el) => el.setAttribute("data-prerendered-meta", ""));
         // Client-only widgets build their own DOM after mount; a snapshot is inert without script.
         document.querySelectorAll("[data-client-only]").forEach((el) => el.replaceChildren());
-      }, route);
+      }, route, indexTemplate.toString("utf8"));
 
       // Get the rendered HTML
       const html = await page.content();
@@ -170,7 +179,7 @@ async function prerender() {
     }
 
     const page = await browser.newPage();
-    for (const route of ["/ai/", "/learn/"]) {
+    for (const route of ["/ai/", "/learn/", "/404.html"]) {
       const file = route.endsWith("/") ? `${route}index.html` : route;
       await checkHead(page, route, readFileSync(join(DIST_DIR, file), "utf8"));
     }

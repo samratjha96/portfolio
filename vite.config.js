@@ -137,7 +137,8 @@ export default defineConfig({
           groups: [
             {
               name: "three",
-              test: /node_modules\/(three|@react-three)\//,
+              test: /node_modules\/three\//,
+              includeDependenciesRecursively: false,
             },
           ],
         },

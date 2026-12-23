@@ -101,7 +101,7 @@ const Tech = lazy(() => import("./components/Tech"));
 
 ### Vite Chunk Configuration
 
-`vite.config.js` uses Rolldown code splitting for the `three` chunk. Vite splits other dynamic imports automatically.
+`vite.config.js` uses Rolldown code splitting for the `three` chunk. The contact globe loads that chunk when its reserved box nears the viewport. Vite splits other dynamic imports automatically.
 
 ## Performance Testing
 

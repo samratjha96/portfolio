@@ -9,6 +9,7 @@ import PostRail from "./PostRail";
 import { formatDate, getLoadedContent, getPost, loadPostContent, posts } from "../../blog/posts";
 
 const SITE_URL = "https://www.samratjha.com";
+const SOCIAL_IMAGE = `${SITE_URL}/personalLogo.png`;
 const AUTHOR = {
   name: "Samrat Jha",
   url: "https://www.samratjha.com/",
@@ -29,7 +30,6 @@ const articleSchema = (post, canonicalUrl) => {
     headline: post.title,
     description: post.description,
     datePublished: publishDate,
-    dateModified: publishDate, // Use same as published if no separate modified date
     author: {
       "@type": "Person",
       name: AUTHOR.name,
@@ -105,6 +105,10 @@ const PostPage = ({ post }) => {
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={post.description} />
         <meta property="og:site_name" content="Samrat Jha" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:image" content={SOCIAL_IMAGE} />
+        <meta property="og:image:width" content="512" />
+        <meta property="og:image:height" content="512" />
         <meta property="article:published_time" content={formatDateISO(post.date)} />
         <meta property="article:author" content={AUTHOR.url} />
         {post.tags.map((tag) => (
@@ -114,6 +118,7 @@ const PostPage = ({ post }) => {
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:url" content={canonicalUrl} />
+        <meta name="twitter:image" content={SOCIAL_IMAGE} />
         <meta name="twitter:title" content={post.title} />
         <meta name="twitter:description" content={post.description} />
 

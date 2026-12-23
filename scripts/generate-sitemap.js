@@ -32,12 +32,6 @@ function extractFrontMatter(content) {
   return frontMatter;
 }
 
-function formatDate(dateStr) {
-  if (!dateStr) return null;
-  const date = new Date(dateStr);
-  return date.toISOString().split("T")[0];
-}
-
 function loadPosts() {
   const files = fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith(".mdx"));
 
@@ -50,7 +44,6 @@ function loadPosts() {
       title: fm.title || slug,
       description: fm.description || "",
       date: fm.date,
-      lastmod: formatDate(fm.date),
     };
   });
 
@@ -65,7 +58,6 @@ function generateSitemap(posts) {
     { loc: `${SITE_URL}/learn/`, changefreq: "monthly", priority: "0.6" },
     ...posts.map((post) => ({
       loc: `${SITE_URL}/blog/${post.slug}/`,
-      lastmod: post.lastmod,
       changefreq: "monthly",
       priority: "0.8",
     })),
@@ -76,7 +68,7 @@ function generateSitemap(posts) {
 ${urls
   .map(
     (url) => `  <url>
-    <loc>${url.loc}</loc>${url.lastmod ? `\n    <lastmod>${url.lastmod}</lastmod>` : ""}
+    <loc>${url.loc}</loc>
     <changefreq>${url.changefreq}</changefreq>
     <priority>${url.priority}</priority>
   </url>`,
