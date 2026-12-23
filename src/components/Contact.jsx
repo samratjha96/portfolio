@@ -140,7 +140,7 @@ const Contact = () => {
       <motion.div
         ref={earthHost}
         variants={slideIn("right", "tween", 0.2, 1)}
-        className="xl:flex-1 xl:h-auto md:h-[550px] h-[350px]"
+        className="relative xl:flex-1 xl:h-auto md:h-[550px] h-[350px]"
       >
         <Suspense fallback={null}>{showEarth && <EarthCanvas />}</Suspense>
       </motion.div>
