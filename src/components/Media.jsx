@@ -50,7 +50,7 @@ const VideoCard = ({ name, description, embedId }) => {
           <ReactPlayer
             src={`https://youtube.com/watch?v=${embedId}`}
             className="absolute left-0 top-0"
-            style={{ width: "100%", height: "100%" }}
+            style={{ width: "100%", height: "100%", minWidth: 0, minHeight: 0 }}
             controls
           />
         </div>

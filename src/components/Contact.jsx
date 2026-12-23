@@ -7,6 +7,19 @@ import { slideIn } from "../utils/motion";
 
 const EarthCanvas = lazy(() => import("./canvas/Earth"));
 
+// The globe is decorative. A failed download must not remove the contact form.
+class EarthBoundary extends React.Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 const WEB3FORMS_KEY = "93d0e20c-3f99-44c1-98ab-0b1d8db713c4";
 
 const Contact = () => {
@@ -142,7 +155,9 @@ const Contact = () => {
         variants={slideIn("right", "tween", 0.2, 1)}
         className="relative xl:flex-1 xl:h-auto md:h-[550px] h-[350px]"
       >
-        <Suspense fallback={null}>{showEarth && <EarthCanvas />}</Suspense>
+        <EarthBoundary>
+          <Suspense fallback={null}>{showEarth && <EarthCanvas />}</Suspense>
+        </EarthBoundary>
       </motion.div>
     </div>
   );

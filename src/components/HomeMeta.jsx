@@ -36,7 +36,7 @@ export default function HomeMeta() {
       <meta name="twitter:title" content={title} />
       <meta
         name="twitter:description"
-        content="AI engineer at NVIDIA, backed by 7+ years architecting large-scale distributed systems at AWS. Portfolio & technical blog."
+        content="AI engineer at NVIDIA, backed by 7+ years architecting large-scale systems at AWS. Portfolio & technical blog."
       />
       <meta name="twitter:image" content={image} />
     </Helmet>
