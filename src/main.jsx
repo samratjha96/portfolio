@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter } from "react-router";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App";
 import { getPost, loadPostContent } from "./blog/posts";
@@ -25,9 +25,12 @@ const { pathname } = window.location;
 const post = getPost(pathname.match(/^\/blog\/([^/]+)/)?.[1]);
 
 (post ? loadPostContent(post) : Promise.resolve()).finally(() => {
-  if (pathname.startsWith("/blog") && rootElement.hasChildNodes()) {
+  if (pathname.startsWith("/blog/") && rootElement.dataset.prerenderedRoute === pathname) {
     hydrateRoot(rootElement, app);
   } else {
+    // createRoot does not adopt prerendered route metadata. React 19 owns the
+    // replacement tags so they are also removed when navigating to another route.
+    document.head.querySelectorAll("[data-prerendered-meta]").forEach((tag) => tag.remove());
     createRoot(rootElement).render(app);
   }
 });

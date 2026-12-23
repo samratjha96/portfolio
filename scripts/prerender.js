@@ -49,6 +49,7 @@ function startServer(indexTemplate) {
           png: "image/png",
           jpg: "image/jpeg",
           webp: "image/webp",
+          woff2: "font/woff2",
           json: "application/json",
         };
         res.setHeader("Content-Type", contentTypes[ext] || "application/octet-stream");
@@ -61,6 +62,39 @@ function startServer(indexTemplate) {
 
     server.listen(PORT, () => resolve(server));
   });
+}
+
+async function checkHead(page, route, html = null) {
+  const { canonical, duplicates } = await page.evaluate((source) => {
+    const doc = source === null ? document : new DOMParser().parseFromString(source, "text/html");
+    const canonical = [];
+    const duplicates = new Set();
+    const seen = new Set();
+    for (const el of doc.head.querySelectorAll("title, link, meta")) {
+      let key;
+      if (el.localName === "title") key = "title";
+      if (el.getAttribute("rel")?.toLowerCase() === "canonical") {
+        key = "canonical";
+        canonical.push(el.getAttribute("href"));
+      }
+      if (el.localName === "meta") {
+        const names = [el.getAttribute("name"), el.getAttribute("property")];
+        key = names.map((value) => value?.toLowerCase()).find((value) =>
+          value === "description" || value?.startsWith("og:") || value?.startsWith("twitter:"),
+        );
+      }
+      if (!key) continue;
+      if (seen.has(key)) duplicates.add(key);
+      seen.add(key);
+    }
+    return { canonical, duplicates: [...duplicates] };
+  }, html);
+
+  if (duplicates.length) throw new Error(`Duplicate metadata on ${route}: ${duplicates.join(", ")}`);
+  const expected = [`https://www.samratjha.com${route}`];
+  if (canonical.length !== expected.length || canonical[0] !== expected[0]) {
+    throw new Error(`Prerender canonical mismatch on ${route}: expected [${expected}], got [${canonical}]`);
+  }
 }
 
 async function prerender() {
@@ -98,66 +132,21 @@ async function prerender() {
         timeout: 30000,
       });
 
-      // Wait for React to mount content and, on blog routes, for react-helmet-async
-      // to flush head tags (it commits via requestAnimationFrame).
+      // React 19 hoists route metadata as part of committing the page.
+      await page.waitForSelector('head link[rel="canonical"]', { timeout: 10000 });
       await page.waitForFunction(() => document.querySelector("#root")?.children.length > 0, {
         timeout: 10000,
       });
-      if (route.startsWith("/blog")) {
-        await page.waitForSelector('link[rel="canonical"][data-rh="true"]', { timeout: 10000 });
-      }
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      await checkHead(page, route);
 
-      // Remove static index.html meta tags that react-helmet-async has overridden.
-      // Helmet appends tags with data-rh="true" but doesn't remove the static ones,
-      // causing duplicate description, canonical, og:url, etc. on every page.
-      await page.evaluate(() => {
-        const rhElements = document.querySelectorAll("[data-rh]");
-        if (rhElements.length === 0) return;
-
-        const overriddenNames = new Set();
-        const overriddenProperties = new Set();
-        let hasCanonical = false;
-
-        rhElements.forEach((el) => {
-          const name = el.getAttribute("name");
-          const property = el.getAttribute("property");
-          const rel = el.getAttribute("rel");
-          if (name) overriddenNames.add(name);
-          if (property) overriddenProperties.add(property);
-          if (rel === "canonical") hasCanonical = true;
-        });
-
-        const toRemove = [];
-        document.head.querySelectorAll("meta, link").forEach((el) => {
-          if (el.hasAttribute("data-rh")) return;
-          const name = el.getAttribute("name");
-          const property = el.getAttribute("property");
-          const rel = el.getAttribute("rel");
-          if (name && overriddenNames.has(name)) toRemove.push(el);
-          if (property && overriddenProperties.has(property)) toRemove.push(el);
-          if (rel === "canonical" && hasCanonical) toRemove.push(el);
-        });
-
-        toRemove.forEach((el) => el.remove());
-      });
-
-      // Client-only widgets build their own DOM after mount; a snapshot of it is inert without script.
-      await page.evaluate(() => {
+      await page.evaluate((path) => {
+        document.querySelector("#root").dataset.prerenderedRoute = path;
+        document.head
+          .querySelectorAll('title, link[rel="canonical"], meta[name]:not([name="viewport"]), meta[property]')
+          .forEach((el) => el.setAttribute("data-prerendered-meta", ""));
+        // Client-only widgets build their own DOM after mount; a snapshot is inert without script.
         document.querySelectorAll("[data-client-only]").forEach((el) => el.replaceChildren());
-      });
-
-      const expectedCanonical = `https://www.samratjha.com${route}`;
-      const actualCanonicals = await page.evaluate(() =>
-        Array.from(document.head.querySelectorAll('link[rel="canonical"]')).map((el) =>
-          el.getAttribute("href"),
-        ),
-      );
-      if (actualCanonicals.length !== 1 || actualCanonicals[0] !== expectedCanonical) {
-        throw new Error(
-          `Prerender canonical mismatch on ${route}: expected [${expectedCanonical}], got [${actualCanonicals.join(", ")}]`,
-        );
-      }
+      }, route);
 
       // Get the rendered HTML
       const html = await page.content();
@@ -179,6 +168,13 @@ async function prerender() {
 
       await page.close();
     }
+
+    const page = await browser.newPage();
+    for (const route of ["/ai/", "/learn/"]) {
+      const file = route.endsWith("/") ? `${route}index.html` : route;
+      await checkHead(page, route, readFileSync(join(DIST_DIR, file), "utf8"));
+    }
+    await page.close();
 
     console.log("\nPrerendering complete!");
   } finally {

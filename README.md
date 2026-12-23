@@ -6,8 +6,8 @@ A modern and interactive portfolio website featuring 3D graphics, smooth animati
 
 Before you begin, ensure you have the following installed:
 
-- Node.js (version 14 or above)
-- npm (Node Package Manager)
+- Node.js 24.24.0 (see `.nvmrc`)
+- npm 11.21.3
 
 ## Getting Started
 

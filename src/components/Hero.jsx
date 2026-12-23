@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { styles } from "../styles";
 import DitherText from "./DitherText";
 import Rack from "./rack/Rack";
@@ -8,10 +8,10 @@ const Hero = () => {
   return (
     <section id="about" className="relative w-full mx-auto">
       <div
-        className={`${styles.paddingX} max-w-7xl mx-auto pt-28 pb-16 sm:pt-36 sm:pb-20 grid grid-cols-[minmax(0,1fr)] gap-12 min-[1360px]:grid-cols-[820px_minmax(0,1fr)] min-[1360px]:gap-x-10 min-[1360px]:items-center`}
+        className={`${styles.paddingX} max-w-7xl mx-auto pt-28 pb-16 sm:pt-36 sm:pb-20 grid grid-cols-[minmax(0,1fr)] gap-12 min-[85rem]:grid-cols-[820px_minmax(0,1fr)] min-[85rem]:gap-x-10 min-[85rem]:items-center`}
       >
         <div className="max-w-5xl border-l border-[#915eff]/50 pl-6 sm:pl-8">
-          <div className="grid gap-9 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20 min-[1360px]:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] min-[1360px]:gap-14">
+          <div className="grid gap-9 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20 min-[85rem]:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] min-[85rem]:gap-14">
             <div>
               <h1 className="font-semibold text-white text-[46px] leading-[56px] sm:text-[54px] sm:leading-[64px] lg:text-[64px] lg:leading-[72px]">
                 <DitherText text="Samrat" dotScale={2} />
@@ -50,7 +50,7 @@ const Hero = () => {
             </div>
           </div>
         </div>
-        <div className="w-full max-w-[520px] justify-self-center min-[1360px]:max-w-none">
+        <div className="w-full max-w-[520px] justify-self-center min-[85rem]:max-w-none">
           <Rack />
         </div>
       </div>

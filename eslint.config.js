@@ -1,14 +1,11 @@
-import reactPlugin from "eslint-plugin-react";
 import prettierPlugin from "eslint-plugin-prettier";
 import prettierConfig from "eslint-config-prettier";
-import babelParser from "@babel/eslint-parser";
 
 // This file consolidates ESLint and Prettier configuration
 // Browser and Node environments are enabled by default
 export default [
   {
     plugins: {
-      react: reactPlugin,
       prettier: prettierPlugin,
     },
     languageOptions: {
@@ -24,26 +21,12 @@ export default [
         Map: "readonly",
         Set: "readonly",
       },
-      parser: babelParser,
       parserOptions: {
         ecmaVersion: "latest",
         sourceType: "module",
-        requireConfigFile: false,
-        babelOptions: {
-          presets: ["@babel/preset-react"],
-        },
         ecmaFeatures: {
           jsx: true,
         },
-      },
-    },
-    rules: {
-      "react/react-in-jsx-scope": "off",
-      "react/prop-types": "off",
-    },
-    settings: {
-      react: {
-        version: "detect",
       },
     },
   },
@@ -66,6 +49,6 @@ export default [
     },
   },
   {
-    ignores: ["dist/**/*", "node_modules/**/*"],
+    ignores: ["dist/", ".wrenwork/"],
   },
 ];

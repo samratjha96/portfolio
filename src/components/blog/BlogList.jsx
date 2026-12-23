@@ -2,7 +2,7 @@
 // ABOUTME: Includes SEO meta tags and CollectionPage structured data
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Helmet } from "react-helmet-async";
 import BlogLayout, { PostRow } from "./BlogLayout";
 import { formatDate, posts } from "../../blog/posts";

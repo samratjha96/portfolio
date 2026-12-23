@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 import { styles } from "../styles";
 import { SectionWrapper } from "../hoc";
@@ -48,10 +48,9 @@ const VideoCard = ({ name, description, embedId }) => {
       <div className="m-3 max-w-2xl">
         <div className="relative aspect-video" data-client-only>
           <ReactPlayer
-            url={`https://youtube.com/watch?v=${embedId}`}
+            src={`https://youtube.com/watch?v=${embedId}`}
             className="absolute left-0 top-0"
-            width="100%"
-            height="100%"
+            style={{ width: "100%", height: "100%" }}
             controls
           />
         </div>
