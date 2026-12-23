@@ -17,10 +17,9 @@ npm run preview  # Preview production build locally
 - **Vite** - Build tool and dev server
 - **React** - UI framework
 - **Three.js** - 3D rendering (via @react-three/fiber and @react-three/drei)
-- **Framer Motion** - Animations
+- **Motion** (`motion/react`) - Animations
 - **TailwindCSS** - Styling
-- **Lottie** - Pre-built animations
-- **EmailJS** - Contact form
+- **Web3Forms** - Contact form
 
 ### Key Concepts
 
@@ -34,7 +33,7 @@ npm run preview  # Preview production build locally
 
 **Styling**: TailwindCSS with custom config in `tailwind.config.cjs`. Additional styles in `src/styles.js`.
 
-**Animation Systems**: Framer Motion (UI), GSAP (complex), Lottie (pre-built), Three.js (3D), Typewriter (text).
+**Animation Systems**: Motion (UI), raw WebGL2 (hero rack), and Three.js (contact globe).
 
 **Responsive Design**: TailwindCSS breakpoints. 3D elements conditionally rendered/scaled based on device.
 
@@ -102,10 +101,7 @@ const Tech = lazy(() => import("./components/Tech"));
 
 ### Vite Chunk Configuration
 
-The vite.config.js separates large dependencies:
-
-- `three` chunk: Three.js and related 3D libraries
-- `vendor` chunk: React, React Router, Framer Motion
+`vite.config.js` uses Rolldown code splitting for the `three` chunk. Vite splits other dynamic imports automatically.
 
 ## Performance Testing
 
@@ -145,7 +141,7 @@ The Tech section is text chips, not a WebGL canvas per technology, which would c
 
 ### Prerender and Hydration
 
-`scripts/prerender.js` snapshots each route's DOM with Puppeteer for crawlers and first paint. A DOM snapshot lacks React's Suspense markers, so `main.jsx` renders with `createRoot` and replaces it rather than hydrating.
+`scripts/prerender.js` snapshots React routes with Puppeteer for crawlers and first paint. `main.jsx` hydrates matching prerendered blog pages after preloading the current post's MDX. The home page renders afresh with `createRoot` because its client-only widgets are not captured in the snapshot.
 
 ### Three.js Bundle Size
 

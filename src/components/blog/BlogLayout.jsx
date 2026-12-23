@@ -1,7 +1,7 @@
 // ABOUTME: Shared shell for blog pages: palette root, navigation, and the
 // ABOUTME: post row used by the index and "more posts" lists
 import { useEffect } from "react";
-import { Link, useLocation, useNavigationType } from "react-router-dom";
+import { Link, useLocation, useNavigationType } from "react-router";
 import "highlight.js/styles/atom-one-dark.css";
 import "./blog.css";
 import BlogNavbar from "./BlogNavbar";

@@ -1,7 +1,8 @@
 import { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router";
 import { Contact, Experience, Hero, Navbar, Media, Projects, Tech } from "./components";
 import { BlogList, BlogPost } from "./components/blog";
+import HomeMeta from "./components/HomeMeta";
 
 const Home = () => {
   const { hash } = useLocation();
@@ -18,6 +19,7 @@ const Home = () => {
 
   return (
     <div className="relative z-0 bg-primary">
+      <HomeMeta />
       <Navbar />
       <Hero />
       <Projects />

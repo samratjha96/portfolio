@@ -2,7 +2,7 @@
 // ABOUTME: Includes Article structured data, meta tags, canonical URLs, and breadcrumbs
 
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import { Helmet } from "react-helmet-async";
 import BlogLayout, { PostRow } from "./BlogLayout";
 import PostRail from "./PostRail";

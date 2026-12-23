@@ -5,7 +5,11 @@ import { extractFrontMatter, generateExcerpt, getSlugFromFilename } from "../uti
 
 const WORDS_PER_MINUTE = 230;
 
-const rawModules = import.meta.glob("./posts/*.mdx", { as: "raw", eager: true });
+const rawModules = import.meta.glob("./posts/*.mdx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 const contentModules = import.meta.glob("./posts/*.mdx");
 
 export const posts = Object.entries(rawModules)

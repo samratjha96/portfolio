@@ -6,7 +6,6 @@ import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import remarkGfm from "remark-gfm";
 import remarkFrontmatter from "remark-frontmatter";
-import glob from "vite-plugin-glob";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -111,24 +110,36 @@ const rehypeExportToc = () => (tree) => {
   });
 };
 
+// The MDX plugin strips query strings before its filter runs. Leave raw imports to Vite.
+const compileMdx = (options) => {
+  const plugin = mdx(options);
+  const transform = plugin.transform;
+  plugin.transform = function (source, id) {
+    if (!id.endsWith("?raw")) return transform.call(this, source, id);
+  };
+  return plugin;
+};
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     react(),
-    mdx({
+    compileMdx({
       rehypePlugins: [rehypeHighlight, rehypeSlug, rehypeAutolinkHeadings, rehypeExportToc],
       remarkPlugins: [remarkGfm, remarkFrontmatter],
     }),
-    glob(),
     staticPages(["ai", "learn"]),
   ],
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        // Separate Three.js and related 3D libraries into their own chunk
-        manualChunks: {
-          three: ["three", "@react-three/fiber", "@react-three/drei"],
-          vendor: ["react", "react-dom", "react-router-dom", "framer-motion"],
+        codeSplitting: {
+          groups: [
+            {
+              name: "three",
+              test: /node_modules\/(three|@react-three)\//,
+            },
+          ],
         },
       },
     },
