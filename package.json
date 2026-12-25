@@ -10,11 +10,10 @@
   "packageManager": "npm@11.21.3",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/generate-sitemap.js",
-    "build": "vite build && node scripts/prerender.js",
+    "build": "vite build && node scripts/generate-site-assets.js && node scripts/prerender.js",
     "preview": "vite preview",
     "lint": "eslint --fix .",
-    "sitemap": "node scripts/generate-sitemap.js",
+    "generate:site": "node scripts/generate-site-assets.js",
     "prerender": "node scripts/prerender.js"
   },
   "dependencies": {

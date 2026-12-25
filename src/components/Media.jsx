@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 
 import { styles } from "../styles";
 import { SectionWrapper } from "../hoc";
-import { videos } from "../constants/constants";
+import { videos, getVideoUrl } from "../constants/constants";
 import { fadeIn, textVariant } from "../utils/motion";
 import ReactPlayer from "react-player";
 
@@ -42,13 +42,13 @@ function parseMarkdown(text) {
   });
 }
 
-const VideoCard = ({ name, description, embedId }) => {
+const VideoCard = ({ name, description, embedId, startSeconds }) => {
   return (
     <div className="bg-tertiary p-5 rounded-2xl sm:w-[360px] w-full">
       <div className="m-3 max-w-2xl">
         <div className="relative aspect-video" data-client-only>
           <ReactPlayer
-            src={`https://youtube.com/watch?v=${embedId}`}
+            src={getVideoUrl({ embedId, startSeconds })}
             className="absolute left-0 top-0"
             style={{ width: "100%", height: "100%", minWidth: 0, minHeight: 0 }}
             controls

@@ -1,0 +1,35 @@
+/
+  Vary: Accept
+  Link: </llms.txt>; rel="describedby"; type="text/markdown", </index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml", </rss.xml>; rel="alternate"; type="application/rss+xml", </feed.json>; rel="alternate"; type="application/feed+json"
+  Content-Signal: ai-train=yes, search=yes, ai-input=yes
+
+/blog/*
+  Vary: Accept
+  Link: </llms.txt>; rel="describedby"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml", </rss.xml>; rel="alternate"; type="application/rss+xml", </feed.json>; rel="alternate"; type="application/feed+json"
+  Content-Signal: ai-train=yes, search=yes, ai-input=yes
+
+/ai/*
+  Vary: Accept
+  Link: </llms.txt>; rel="describedby"; type="text/markdown", </ai/index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"
+  Content-Signal: ai-train=yes, search=yes, ai-input=yes
+
+/learn/*
+  Vary: Accept
+  Link: </llms.txt>; rel="describedby"; type="text/markdown", </learn/index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"
+  Content-Signal: ai-train=yes, search=yes, ai-input=yes
+
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Vary: Accept
+
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+
+/llms-full.txt
+  Content-Type: text/markdown; charset=utf-8
+
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
+/feed.json
+  Content-Type: application/feed+json; charset=utf-8

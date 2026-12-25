@@ -7,14 +7,13 @@ import { Helmet } from "react-helmet-async";
 import BlogLayout, { PostRow } from "./BlogLayout";
 import PostRail from "./PostRail";
 import { formatDate, getLoadedContent, getPost, loadPostContent, posts } from "../../blog/posts";
+import { SITE_URL, PERSON_ID, PROFILE, SOCIAL_IMAGE } from "../../data/site";
 
-const SITE_URL = "https://www.samratjha.com";
-const SOCIAL_IMAGE = `${SITE_URL}/personalLogo.png`;
 const AUTHOR = {
-  name: "Samrat Jha",
-  url: "https://www.samratjha.com/",
-  jobTitle: "Senior AI Engineer",
-  employer: "NVIDIA",
+  name: PROFILE.name,
+  url: `${SITE_URL}/`,
+  jobTitle: PROFILE.jobTitle,
+  employer: PROFILE.employer.name,
 };
 const MORE_POSTS = 4;
 
@@ -24,20 +23,26 @@ const formatDateISO = (dateStr) => (dateStr ? new Date(dateStr).toISOString() : 
 // Article structured data following Google's guidelines
 const articleSchema = (post, canonicalUrl) => {
   const publishDate = formatDateISO(post.date);
+  const modifiedDate = formatDateISO(post.updated);
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
+    image: SOCIAL_IMAGE,
     datePublished: publishDate,
+    ...(modifiedDate ? { dateModified: modifiedDate } : {}),
+    wordCount: post.wordCount,
     author: {
       "@type": "Person",
+      "@id": PERSON_ID,
       name: AUTHOR.name,
       url: AUTHOR.url,
       jobTitle: AUTHOR.jobTitle,
     },
     publisher: {
       "@type": "Person",
+      "@id": PERSON_ID,
       name: AUTHOR.name,
       url: AUTHOR.url,
     },
@@ -115,6 +120,7 @@ const PostPage = ({ post }) => {
 
         {/* Canonical URL */}
         <link rel="canonical" href={canonicalUrl} />
+        <link rel="alternate" type="text/markdown" href={`${canonicalUrl}index.md`} />
 
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="article" />
