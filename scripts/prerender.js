@@ -84,33 +84,65 @@ function startServer(indexTemplate) {
 }
 
 async function checkHead(page, route, html = null) {
-  const { canonical, duplicates } = await page.evaluate((source) => {
-    const doc = source === null ? document : new DOMParser().parseFromString(source, "text/html");
-    const canonical = [];
-    const duplicates = new Set();
-    const seen = new Set();
-    for (const el of doc.head.querySelectorAll("title, link, meta")) {
-      let key;
-      if (el.localName === "title") key = "title";
-      if (el.getAttribute("rel")?.toLowerCase() === "canonical") {
-        key = "canonical";
-        canonical.push(el.getAttribute("href"));
+  const { canonical, markdownAlternates, duplicates, jsonLdErrors, jsonLdCount } =
+    await page.evaluate((source) => {
+      const doc = source === null ? document : new DOMParser().parseFromString(source, "text/html");
+      const canonical = [];
+      const markdownAlternates = [];
+      const duplicates = new Set();
+      const seen = new Set();
+      for (const el of doc.head.querySelectorAll("title, link, meta")) {
+        let key;
+        if (el.localName === "title") key = "title";
+        if (el.getAttribute("rel")?.toLowerCase() === "canonical") {
+          key = "canonical";
+          canonical.push(el.getAttribute("href"));
+        }
+        if (
+          el.getAttribute("rel")?.toLowerCase() === "alternate" &&
+          el.getAttribute("type")?.toLowerCase() === "text/markdown"
+        ) {
+          key = "alternate:text/markdown";
+          markdownAlternates.push(el.getAttribute("href"));
+        }
+        if (el.localName === "meta") {
+          const names = [el.getAttribute("name"), el.getAttribute("property")];
+          key = names
+            .map((value) => value?.toLowerCase())
+            .find(
+              (value) =>
+                value === "description" || value?.startsWith("og:") || value?.startsWith("twitter:")
+            );
+        }
+        if (!key) continue;
+        if (seen.has(key)) duplicates.add(key);
+        seen.add(key);
       }
-      if (el.localName === "meta") {
-        const names = [el.getAttribute("name"), el.getAttribute("property")];
-        key = names
-          .map((value) => value?.toLowerCase())
-          .find(
-            (value) =>
-              value === "description" || value?.startsWith("og:") || value?.startsWith("twitter:")
-          );
+
+      const jsonLdScripts = [...doc.querySelectorAll('script[type="application/ld+json"]')];
+      const jsonLdErrors = [];
+      for (const script of jsonLdScripts) {
+        try {
+          const parsed = JSON.parse(script.textContent || "");
+          if (parsed["@context"] !== "https://schema.org") {
+            jsonLdErrors.push("unexpected @context");
+          }
+          if (!parsed["@type"] && !Array.isArray(parsed["@graph"])) {
+            jsonLdErrors.push("missing @type or @graph");
+          }
+        } catch (err) {
+          jsonLdErrors.push(err.message);
+        }
       }
-      if (!key) continue;
-      if (seen.has(key)) duplicates.add(key);
-      seen.add(key);
-    }
-    return { canonical, duplicates: [...duplicates] };
-  }, html);
+
+      return {
+        canonical,
+        markdownAlternates,
+        duplicates: [...duplicates],
+        jsonLdErrors,
+        jsonLdCount: jsonLdScripts.length,
+      };
+    }, html);
 
   if (duplicates.length)
     throw new Error(`Duplicate metadata on ${route}: ${duplicates.join(", ")}`);
@@ -119,6 +151,54 @@ async function checkHead(page, route, html = null) {
     throw new Error(
       `Prerender canonical mismatch on ${route}: expected [${expected}], got [${canonical}]`
     );
+  }
+  const expectedMd = route === "/404.html" ? [] : [`https://www.samratjha.com${route}index.md`];
+  if (markdownAlternates.length !== expectedMd.length || markdownAlternates[0] !== expectedMd[0]) {
+    throw new Error(
+      `Markdown alternate mismatch on ${route}: expected [${expectedMd}], got [${markdownAlternates}]`
+    );
+  }
+  if (jsonLdErrors.length) {
+    throw new Error(`Invalid JSON-LD on ${route}: ${jsonLdErrors.join("; ")}`);
+  }
+  if (route !== "/404.html" && jsonLdCount === 0) {
+    throw new Error(`Missing JSON-LD structured data on ${route}`);
+  }
+}
+
+function checkGeneratedArtifacts() {
+  const required = [
+    "sitemap.xml",
+    "llms.txt",
+    "llms-full.txt",
+    "rss.xml",
+    "feed.json",
+    "_headers",
+    "index.md",
+    "ai/index.md",
+    "learn/index.md",
+    "blog/index.md",
+    ...getBlogSlugs().map((slug) => `blog/${slug}/index.md`),
+  ];
+
+  for (const rel of required) {
+    const filePath = join(DIST_DIR, rel);
+    if (!existsSync(filePath)) {
+      throw new Error(`Missing generated dist artifact: ${rel}`);
+    }
+    const content = readFileSync(filePath, "utf8").trim();
+    if (!content) {
+      throw new Error(`Empty generated dist artifact: ${rel}`);
+    }
+  }
+
+  const feed = JSON.parse(readFileSync(join(DIST_DIR, "feed.json"), "utf8"));
+  if (!Array.isArray(feed.items) || feed.items.length !== getBlogSlugs().length) {
+    throw new Error(`feed.json item count mismatch: got ${feed.items?.length}`);
+  }
+  const llmsTxt = readFileSync(join(DIST_DIR, "llms.txt"), "utf8");
+  if (llmsTxt.includes("User-Agent:")) {
+    throw new Error("llms.txt contains stray robots.txt directives");
   }
 }
 
@@ -181,7 +261,7 @@ async function prerender() {
           });
           document.head
             .querySelectorAll(
-              'title, link[rel="canonical"], meta[name]:not([name="viewport"]), meta[property]'
+              'title, link[rel="canonical"], link[rel="alternate"][type="text/markdown"], meta[name]:not([name="viewport"]), meta[property]'
             )
             .forEach((el) => el.setAttribute("data-prerendered-meta", ""));
           // Client-only widgets build their own DOM after mount; a snapshot is inert without script.
@@ -218,6 +298,8 @@ async function prerender() {
       await checkHead(page, route, readFileSync(join(DIST_DIR, file), "utf8"));
     }
     await page.close();
+
+    checkGeneratedArtifacts();
 
     console.log("\nPrerendering complete!");
   } finally {

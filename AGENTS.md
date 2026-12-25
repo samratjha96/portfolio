@@ -29,7 +29,7 @@ npm run preview  # Preview production build locally
 
 **SectionWrapper HOC**: Wraps content sections with consistent styling, animations, and scroll behavior. Handles section IDs for navigation.
 
-**Data Management**: Content stored in `src/constants/constants.js`. Update this file to change experiences, projects, services.
+**Data Management**: Pure site content (profile, experience, projects, skills, media, consulting, workshops) lives in `src/data/site.js`. `src/constants/constants.js` attaches Vite image imports for React components, while `scripts/generate-site-assets.js` reads `src/data/site.js` and `src/blog/posts/*.mdx` during `npm run build` to generate `dist/sitemap.xml`, `dist/llms.txt`, `dist/llms-full.txt`, `dist/rss.xml`, `dist/feed.json`, and per-route `index.md` twins. `functions/_middleware.js` serves the `.md` twins when a client sends `Accept: text/markdown`.
 
 **Styling**: TailwindCSS with custom config in `tailwind.config.cjs`. Additional styles in `src/styles.js`.
 
@@ -212,20 +212,13 @@ React Router `<Link>` components must use trailing slashes:
 
 When adding new pages/routes, ensure URLs are correct in:
 
-1. `src/constants/constants.js` - Navigation links
+1. `src/data/site.js` - Navigation links, canonical `SITE_URL`, and structured site data
 2. `src/components/blog/*.jsx` - Any Link components
-3. `public/sitemap.xml` - Add new URLs with trailing slashes
-4. `scripts/generate-sitemap.js` - If auto-generating sitemap
+3. `scripts/generate-site-assets.js` - Add new static routes so `sitemap.xml`, `llms.txt`, `llms-full.txt`, and `index.md` twins include them automatically
 
-### SITE_URL Constants
+### SITE_URL Constant
 
-The `SITE_URL` constant is defined in:
-
-- `src/components/blog/BlogList.jsx`
-- `src/components/blog/BlogPost.jsx`
-- `scripts/generate-sitemap.js`
-
-All must use `https://www.samratjha.com` (with www, no trailing slash on the base URL).
+`SITE_URL` (`https://www.samratjha.com`, with `www` and no trailing slash) is defined once in `src/data/site.js` and imported by React components and build scripts.
 
 ## Common Pitfalls
 

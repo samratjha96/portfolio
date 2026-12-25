@@ -6,10 +6,9 @@ import { Link } from "react-router";
 import { Helmet } from "react-helmet-async";
 import BlogLayout, { PostRow } from "./BlogLayout";
 import { formatDate, posts } from "../../blog/posts";
+import { SITE_URL, PERSON_ID, PROFILE, SOCIAL_IMAGE } from "../../data/site";
 
-const SITE_URL = "https://www.samratjha.com";
 const BLOG_URL = `${SITE_URL}/blog/`;
-const SOCIAL_IMAGE = `${SITE_URL}/personalLogo.png`;
 
 const blogListSchema = {
   "@context": "https://schema.org",
@@ -20,8 +19,19 @@ const blogListSchema = {
   url: BLOG_URL,
   author: {
     "@type": "Person",
-    name: "Samrat Jha",
+    "@id": PERSON_ID,
+    name: PROFILE.name,
     url: `${SITE_URL}/`,
+  },
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: posts.length,
+    itemListElement: posts.map((post, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${SITE_URL}/blog/${post.slug}/`,
+      name: post.title,
+    })),
   },
 };
 
@@ -59,6 +69,7 @@ const BlogList = () => {
           content="Technical blog posts on AI, infrastructure, web development, and software engineering by Samrat Jha."
         />
         <link rel="canonical" href={BLOG_URL} />
+        <link rel="alternate" type="text/markdown" href={`${BLOG_URL}index.md`} />
 
         {/* Open Graph */}
         <meta property="og:type" content="website" />

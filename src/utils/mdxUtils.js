@@ -87,6 +87,54 @@ export function generateExcerpt(content, maxLength = 150) {
   return plainText;
 }
 
+// Strip frontmatter and MDX-only top-level imports/JSX image tags outside fenced code blocks
+export function cleanMdxForMarkdown(mdxContent) {
+  const withoutFrontMatter = mdxContent.replace(/^---[\s\S]*?---\s*/, "");
+  const lines = withoutFrontMatter.split("\n");
+  const out = [];
+  let inFence = false;
+  let fenceChar = "";
+
+  for (const line of lines) {
+    const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
+    if (fenceMatch) {
+      const marker = fenceMatch[1][0];
+      if (!inFence) {
+        inFence = true;
+        fenceChar = marker;
+      } else if (marker === fenceChar) {
+        inFence = false;
+        fenceChar = "";
+      }
+      out.push(line);
+      continue;
+    }
+
+    if (inFence) {
+      out.push(line);
+      continue;
+    }
+
+    if (/^import\s+[\s\S]+?\s+from\s+["'][^"']+["'];?\s*$/.test(line.trim())) {
+      continue;
+    }
+
+    const imgMatch = line.match(/^\s*<img\b[^>]*\balt=(?:"([^"]*)"|'([^']*)')[^>]*\/?>\s*$/i);
+    if (imgMatch) {
+      const alt = (imgMatch[1] ?? imgMatch[2] ?? "").trim();
+      if (alt) out.push(`*[Figure: ${alt}]*`);
+      continue;
+    }
+
+    out.push(line);
+  }
+
+  return out
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 // Parse the filename to get the slug
 export function getSlugFromFilename(filename) {
   // Remove the path and extension

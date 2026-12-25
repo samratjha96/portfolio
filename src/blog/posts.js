@@ -1,7 +1,12 @@
 // ABOUTME: Single source of post metadata, built synchronously from raw MDX
 // ABOUTME: so prerendered pages hydrate without a loading state
 
-import { extractFrontMatter, generateExcerpt, getSlugFromFilename } from "../utils/mdxUtils";
+import {
+  cleanMdxForMarkdown,
+  extractFrontMatter,
+  generateExcerpt,
+  getSlugFromFilename,
+} from "../utils/mdxUtils";
 
 const WORDS_PER_MINUTE = 230;
 
@@ -15,15 +20,18 @@ const contentModules = import.meta.glob("./posts/*.mdx");
 export const posts = Object.entries(rawModules)
   .map(([path, raw]) => {
     const frontMatter = extractFrontMatter(raw);
-    const markdown = raw.replace(/^---[\s\S]*?---\s*/, "");
+    const markdown = cleanMdxForMarkdown(raw);
+    const wordCount = markdown.trim().split(/\s+/).filter(Boolean).length;
     return {
       slug: getSlugFromFilename(path),
       path,
       title: frontMatter.title || "Untitled Post",
       date: frontMatter.date || "",
+      updated: frontMatter.updated || "",
       description: frontMatter.description || generateExcerpt(raw, 160),
       tags: frontMatter.tags || [],
-      minutes: Math.max(1, Math.round(markdown.split(/\s+/).length / WORDS_PER_MINUTE)),
+      wordCount,
+      minutes: Math.max(1, Math.round(wordCount / WORDS_PER_MINUTE)),
       markdown,
     };
   })
