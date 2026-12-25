@@ -1,4 +1,0 @@
-User-Agent: *
-Disallow: /cdn-cgi/
-
-Sitemap: https://www.samratjha.com/sitemap.xml

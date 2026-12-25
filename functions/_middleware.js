@@ -1,12 +1,7 @@
 // ABOUTME: Cloudflare Pages middleware for agent-native Accept: text/markdown content negotiation.
 // ABOUTME: Serves pre-generated static .md twins when a client explicitly prefers text/markdown.
 
-const DISCOVERY_LINK = [
-  '</llms.txt>; rel="describedby"; type="text/markdown"',
-  '</sitemap.xml>; rel="sitemap"; type="application/xml"',
-  '</rss.xml>; rel="alternate"; type="application/rss+xml"',
-  '</feed.json>; rel="alternate"; type="application/feed+json"',
-].join(", ");
+import { CONTENT_SIGNAL, buildDiscoveryLinkHeader } from "../src/data/site.js";
 
 export function prefersMarkdown(acceptHeader) {
   if (!acceptHeader) return false;
@@ -68,8 +63,8 @@ export async function onRequest(context) {
   const headers = new Headers(assetRes.headers);
   headers.set("Content-Type", "text/markdown; charset=utf-8");
   headers.set("Vary", "Accept");
-  headers.set("Link", DISCOVERY_LINK);
-  headers.set("Content-Signal", "ai-train=yes, search=yes, ai-input=yes");
+  headers.set("Link", buildDiscoveryLinkHeader(mdPath));
+  headers.set("Content-Signal", CONTENT_SIGNAL);
 
   return new Response(request.method === "HEAD" ? null : assetRes.body, {
     status: 200,

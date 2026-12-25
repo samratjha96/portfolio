@@ -1,5 +1,6 @@
 // ABOUTME: Generates SEO and agent-native artifacts into dist/ from src/data/site.js and MDX posts.
-// ABOUTME: Outputs sitemap.xml, llms.txt, llms-full.txt, rss.xml, feed.json, and per-route index.md twins.
+// ABOUTME: Outputs robots.txt, _headers, sitemap.xml, llms.txt, llms-full.txt, rss.xml, feed.json,
+// ABOUTME: per-route index.md twins, and injects generated JSON-LD into static HTML pages.
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -7,9 +8,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   AI_CONSULTING,
+  BLOG_META,
+  CONTENT_SIGNAL,
   LEARN_WORKSHOPS,
   PROFILE,
   SITE_URL,
+  buildAiSchema,
+  buildDiscoveryLinkHeader,
+  buildLearnSchema,
   experienceData,
   getVideoUrl,
   projectData,
@@ -23,6 +29,7 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 const POSTS_DIR = path.join(ROOT_DIR, "src/blog/posts");
 const DIST_DIR = path.join(ROOT_DIR, "dist");
+const JSON_LD_PLACEHOLDER = "<!-- GENERATED_JSON_LD -->";
 
 function escapeXml(value) {
   return String(value)
@@ -67,6 +74,16 @@ function writeDistFile(relativePath, content) {
   fs.writeFileSync(fullPath, content, "utf8");
 }
 
+function injectJsonLd(relativeHtmlPath, schema) {
+  const fullPath = path.join(DIST_DIR, relativeHtmlPath);
+  const html = fs.readFileSync(fullPath, "utf8");
+  if (!html.includes(JSON_LD_PLACEHOLDER)) {
+    throw new Error(`Missing ${JSON_LD_PLACEHOLDER} marker in ${relativeHtmlPath}`);
+  }
+  const scriptTag = `<script type="application/ld+json">${JSON.stringify(schema)}</script>`;
+  fs.writeFileSync(fullPath, html.replace(JSON_LD_PLACEHOLDER, scriptTag), "utf8");
+}
+
 function loadPosts() {
   const files = fs.readdirSync(POSTS_DIR).filter((file) => file.endsWith(".mdx"));
 
@@ -98,16 +115,12 @@ function loadPosts() {
   return posts.sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 
-function buildHomeMarkdown(posts) {
-  const skills = technologyData.map((item) => item.name).join(", ");
-  const expLines = experienceData
-    .map((role) => {
-      const points = role.points.map((point) => `  - ${point}`).join("\n");
-      return `- **${role.title} @ ${role.company_name}** (${role.date})\n${points}`;
-    })
-    .join("\n");
+function formatFaqMarkdown(faqs) {
+  return faqs.map(({ question, answer }) => `### ${question}\n\n${answer}`).join("\n\n");
+}
 
-  const projectLines = projectData
+function formatProjectLines() {
+  return projectData
     .map((project) => {
       const primaryUrl = project.demo_link || project.source_code_link;
       const sourceNote =
@@ -117,9 +130,21 @@ function buildHomeMarkdown(posts) {
       return `- [${project.name}](${primaryUrl}): ${project.description}${sourceNote}`;
     })
     .join("\n");
+}
 
-  const mediaLines = videos
+function formatMediaLines() {
+  return videos
     .map((video) => `- [${video.name}](${getVideoUrl(video)}): ${video.description}`)
+    .join("\n");
+}
+
+function buildHomeMarkdown(posts) {
+  const skills = technologyData.map((item) => item.name).join(", ");
+  const expLines = experienceData
+    .map((role) => {
+      const points = role.points.map((point) => `  - ${point}`).join("\n");
+      return `- **${role.title} @ ${role.company_name}** (${role.date})\n${points}`;
+    })
     .join("\n");
 
   const recentBlogLines = posts
@@ -130,6 +155,8 @@ function buildHomeMarkdown(posts) {
   return `# ${PROFILE.name}
 
 > ${PROFILE.summary}
+
+${PROFILE.bio.join("\n\n")}
 
 - Canonical URL: ${SITE_URL}/
 - GitHub: ${PROFILE.github}
@@ -149,13 +176,13 @@ ${expLines}
 
 ## Projects
 
-${projectLines}
+${formatProjectLines()}
 
 ## Recent Blog Posts
 
 ${recentBlogLines}
 
-Full archive: [Blog Index](${SITE_URL}/blog/) ([Markdown](${SITE_URL}/blog/index.md)) · [RSS](${SITE_URL}/rss.xml) · [JSON Feed](${SITE_URL}/feed.json)
+Full archive: [Blog Index](${BLOG_META.url}) ([Markdown](${BLOG_META.url}index.md)) · [RSS](${SITE_URL}/rss.xml) · [JSON Feed](${SITE_URL}/feed.json)
 
 ## Services & Workshops
 
@@ -164,7 +191,7 @@ Full archive: [Blog Index](${SITE_URL}/blog/) ([Markdown](${SITE_URL}/blog/index
 
 ## Media
 
-${mediaLines}
+${formatMediaLines()}
 `;
 }
 
@@ -176,11 +203,11 @@ function buildBlogIndexMarkdown(posts) {
     )
     .join("\n");
 
-  return `# Blog | ${PROFILE.name}
+  return `# ${BLOG_META.title}
 
-> Technical blog posts on AI, infrastructure, web development, and software engineering by ${PROFILE.name}.
+> ${BLOG_META.description}
 
-- Canonical URL: ${SITE_URL}/blog/
+- Canonical URL: ${BLOG_META.url}
 - RSS Feed: ${SITE_URL}/rss.xml
 - JSON Feed: ${SITE_URL}/feed.json
 - Full Corpus: ${SITE_URL}/llms-full.txt
@@ -235,6 +262,10 @@ ${weeks}
 ## Guarantee
 
 ${AI_CONSULTING.guarantee}
+
+## FAQ
+
+${formatFaqMarkdown(AI_CONSULTING.faqs)}
 `;
 }
 
@@ -258,27 +289,16 @@ ${takeaways}
 ## Who It's For
 
 ${audience}
+
+## FAQ
+
+${formatFaqMarkdown(LEARN_WORKSHOPS.faqs)}
 `;
 }
 
 function buildLlmsTxt(posts) {
   const blogLines = posts
     .map((post) => `- [${post.title}](${post.mdUrl}): ${post.description} ([HTML](${post.url}))`)
-    .join("\n");
-
-  const projectLines = projectData
-    .map((project) => {
-      const primaryUrl = project.demo_link || project.source_code_link;
-      const sourceNote =
-        project.source_code_link && project.source_code_link !== primaryUrl
-          ? ` ([Source](${project.source_code_link}))`
-          : "";
-      return `- [${project.name}](${primaryUrl}): ${project.description}${sourceNote}`;
-    })
-    .join("\n");
-
-  const mediaLines = videos
-    .map((video) => `- [${video.name}](${getVideoUrl(video)}): ${video.description}`)
     .join("\n");
 
   return `# ${PROFILE.name}
@@ -290,9 +310,9 @@ All HTML routes support content negotiation via \`Accept: text/markdown\` and ex
 ## Core Pages
 
 - [Home & Portfolio](${SITE_URL}/index.md): Profile, work experience, skills, projects, and media ([HTML](${SITE_URL}/))
-- [Blog Index](${SITE_URL}/blog/index.md): Archive of ${posts.length} technical posts on AI agents, infrastructure, and software engineering ([HTML](${SITE_URL}/blog/))
-- [AI Consulting](${SITE_URL}/ai/index.md): ${AI_CONSULTING.summary} ([HTML](${SITE_URL}/ai/))
-- [Free AI Workshops](${SITE_URL}/learn/index.md): ${LEARN_WORKSHOPS.summary} ([HTML](${SITE_URL}/learn/))
+- [Blog Index](${BLOG_META.url}index.md): Archive of ${posts.length} technical posts on AI agents, infrastructure, and software engineering ([HTML](${BLOG_META.url}))
+- [AI Consulting](${SITE_URL}${AI_CONSULTING.path}index.md): ${AI_CONSULTING.summary} ([HTML](${SITE_URL}${AI_CONSULTING.path}))
+- [Free AI Workshops](${SITE_URL}${LEARN_WORKSHOPS.path}index.md): ${LEARN_WORKSHOPS.summary} ([HTML](${SITE_URL}${LEARN_WORKSHOPS.path}))
 
 ## Machine-Readable Feeds & Corpus
 
@@ -307,11 +327,11 @@ ${blogLines}
 
 ## Projects
 
-${projectLines}
+${formatProjectLines()}
 
 ## Media
 
-${mediaLines}
+${formatMediaLines()}
 
 ## Optional
 
@@ -355,9 +375,19 @@ function buildSitemap(posts) {
 
   const urls = [
     { loc: `${SITE_URL}/`, lastmod: homeLastMod, changefreq: "monthly", priority: "1.0" },
-    { loc: `${SITE_URL}/ai/`, lastmod: aiLastMod, changefreq: "monthly", priority: "0.8" },
-    { loc: `${SITE_URL}/blog/`, lastmod: latestPostLastMod, changefreq: "weekly", priority: "0.9" },
-    { loc: `${SITE_URL}/learn/`, lastmod: learnLastMod, changefreq: "monthly", priority: "0.6" },
+    {
+      loc: `${SITE_URL}${AI_CONSULTING.path}`,
+      lastmod: aiLastMod,
+      changefreq: "monthly",
+      priority: "0.8",
+    },
+    { loc: BLOG_META.url, lastmod: latestPostLastMod, changefreq: "weekly", priority: "0.9" },
+    {
+      loc: `${SITE_URL}${LEARN_WORKSHOPS.path}`,
+      lastmod: learnLastMod,
+      changefreq: "monthly",
+      priority: "0.6",
+    },
     ...posts.map((post) => ({
       loc: post.url,
       lastmod: post.lastmod,
@@ -409,11 +439,9 @@ function buildRss(posts) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(`${PROFILE.name} | Blog`)}</title>
-    <link>${SITE_URL}/blog/</link>
-    <description>${escapeXml(
-      "Technical blog posts on AI, infrastructure, web development, and software engineering by Samrat Jha."
-    )}</description>
+    <title>${escapeXml(BLOG_META.feedTitle)}</title>
+    <link>${BLOG_META.url}</link>
+    <description>${escapeXml(BLOG_META.description)}</description>
     <language>en-us</language>
     <lastBuildDate>${latestDate}</lastBuildDate>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
@@ -428,11 +456,10 @@ function buildJsonFeed(posts) {
     JSON.stringify(
       {
         version: "https://jsonfeed.org/version/1.1",
-        title: `${PROFILE.name} | Blog`,
-        home_page_url: `${SITE_URL}/blog/`,
+        title: BLOG_META.feedTitle,
+        home_page_url: BLOG_META.url,
         feed_url: `${SITE_URL}/feed.json`,
-        description:
-          "Technical blog posts on AI, infrastructure, web development, and software engineering by Samrat Jha.",
+        description: BLOG_META.description,
         language: "en-US",
         authors: [
           {
@@ -459,6 +486,47 @@ function buildJsonFeed(posts) {
   );
 }
 
+function buildRobotsTxt() {
+  return `User-Agent: *
+Disallow: /cdn-cgi/
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`;
+}
+
+function formatHeaderBlock(routePattern, headers) {
+  const lines = Object.entries(headers).map(([key, value]) => `  ${key}: ${value}`);
+  return `${routePattern}\n${lines.join("\n")}`;
+}
+
+function buildHeadersFile(posts) {
+  const pageHeaders = (mdPath, includeFeeds = true) => ({
+    Vary: "Accept",
+    Link: buildDiscoveryLinkHeader(mdPath, { includeFeeds }),
+    "Content-Signal": CONTENT_SIGNAL,
+  });
+
+  const blocks = [
+    formatHeaderBlock("/", pageHeaders("/index.md")),
+    formatHeaderBlock("/blog/", pageHeaders("/blog/index.md")),
+    ...posts.map((post) =>
+      formatHeaderBlock(`/blog/${post.slug}/`, pageHeaders(`/blog/${post.slug}/index.md`))
+    ),
+    formatHeaderBlock(AI_CONSULTING.path, pageHeaders(`${AI_CONSULTING.path}index.md`, false)),
+    formatHeaderBlock(LEARN_WORKSHOPS.path, pageHeaders(`${LEARN_WORKSHOPS.path}index.md`, false)),
+    formatHeaderBlock("/*.md", {
+      "Content-Type": "text/markdown; charset=utf-8",
+      Vary: "Accept",
+    }),
+    formatHeaderBlock("/llms.txt", { "Content-Type": "text/markdown; charset=utf-8" }),
+    formatHeaderBlock("/llms-full.txt", { "Content-Type": "text/markdown; charset=utf-8" }),
+    formatHeaderBlock("/rss.xml", { "Content-Type": "application/rss+xml; charset=utf-8" }),
+    formatHeaderBlock("/feed.json", { "Content-Type": "application/feed+json; charset=utf-8" }),
+  ];
+
+  return `${blocks.join("\n\n")}\n`;
+}
+
 function generateAll() {
   if (!fs.existsSync(DIST_DIR)) {
     throw new Error(`dist directory not found at ${DIST_DIR}. Run vite build first.`);
@@ -475,6 +543,11 @@ function generateAll() {
   const rss = buildRss(posts);
   const jsonFeed = buildJsonFeed(posts);
 
+  injectJsonLd("ai/index.html", buildAiSchema());
+  injectJsonLd("learn/index.html", buildLearnSchema());
+
+  writeDistFile("robots.txt", buildRobotsTxt());
+  writeDistFile("_headers", buildHeadersFile(posts));
   writeDistFile("sitemap.xml", sitemap.xml);
   writeDistFile("llms.txt", llmsTxt);
   writeDistFile("llms-full.txt", llmsFullTxt);
@@ -490,7 +563,7 @@ function generateAll() {
   }
 
   console.log(
-    `Generated site assets in dist/: sitemap.xml (${sitemap.count} URLs), llms.txt, llms-full.txt, rss.xml, feed.json, and ${posts.length + 4} markdown twins.`
+    `Generated site assets in dist/: robots.txt, _headers, sitemap.xml (${sitemap.count} URLs), llms.txt, llms-full.txt, rss.xml, feed.json, and ${posts.length + 4} markdown twins.`
   );
 }
 

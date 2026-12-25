@@ -6,16 +6,15 @@ import { Link } from "react-router";
 import { Helmet } from "react-helmet-async";
 import BlogLayout, { PostRow } from "./BlogLayout";
 import { formatDate, posts } from "../../blog/posts";
-import { SITE_URL, PERSON_ID, PROFILE, SOCIAL_IMAGE } from "../../data/site";
+import { BLOG_META, PERSON_ID, PROFILE, SITE_URL, SOCIAL_IMAGE } from "../../data/site";
 
-const BLOG_URL = `${SITE_URL}/blog/`;
+const BLOG_URL = BLOG_META.url;
 
 const blogListSchema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "Blog | Samrat Jha",
-  description:
-    "Technical blog posts on AI, infrastructure, web development, and software engineering by Samrat Jha.",
+  name: BLOG_META.title,
+  description: BLOG_META.description,
   url: BLOG_URL,
   author: {
     "@type": "Person",
@@ -63,37 +62,28 @@ const BlogList = () => {
   return (
     <>
       <Helmet>
-        <title>Blog | Samrat Jha</title>
-        <meta
-          name="description"
-          content="Technical blog posts on AI, infrastructure, web development, and software engineering by Samrat Jha."
-        />
+        <title>{BLOG_META.title}</title>
+        <meta name="description" content={BLOG_META.description} />
         <link rel="canonical" href={BLOG_URL} />
         <link rel="alternate" type="text/markdown" href={`${BLOG_URL}index.md`} />
 
         {/* Open Graph */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content={BLOG_URL} />
-        <meta property="og:title" content="Blog | Samrat Jha" />
-        <meta
-          property="og:description"
-          content="Technical blog posts on AI, infrastructure, web development, and software engineering."
-        />
-        <meta property="og:site_name" content="Samrat Jha" />
+        <meta property="og:title" content={BLOG_META.title} />
+        <meta property="og:description" content={BLOG_META.description} />
+        <meta property="og:site_name" content={PROFILE.name} />
         <meta property="og:locale" content="en_US" />
         <meta property="og:image" content={SOCIAL_IMAGE} />
-        <meta property="og:image:width" content="512" />
-        <meta property="og:image:height" content="512" />
+        <meta property="og:image:width" content={String(PROFILE.imageWidth)} />
+        <meta property="og:image:height" content={String(PROFILE.imageHeight)} />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:url" content={BLOG_URL} />
         <meta name="twitter:image" content={SOCIAL_IMAGE} />
-        <meta name="twitter:title" content="Blog | Samrat Jha" />
-        <meta
-          name="twitter:description"
-          content="Technical blog posts on AI, infrastructure, web development, and software engineering."
-        />
+        <meta name="twitter:title" content={BLOG_META.title} />
+        <meta name="twitter:description" content={BLOG_META.description} />
 
         {/* Structured Data */}
         <script type="application/ld+json">{JSON.stringify(blogListSchema)}</script>
