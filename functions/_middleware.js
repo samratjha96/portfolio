@@ -3,30 +3,47 @@
 
 import { CONTENT_SIGNAL, buildDiscoveryLinkHeader } from "../src/data/site.js";
 
+function parseQuality(params) {
+  let q = 1;
+  for (const param of params) {
+    const [key, val] = param.trim().split("=");
+    if (key?.toLowerCase() === "q" && val !== undefined) {
+      const parsed = Number.parseFloat(val);
+      if (!Number.isNaN(parsed)) q = Math.max(0, Math.min(1, parsed));
+    }
+  }
+  return q;
+}
+
 export function prefersMarkdown(acceptHeader) {
   if (!acceptHeader) return false;
   let mdQuality = -1;
-  let htmlQuality = -1;
+  let htmlBest = { spec: 0, q: 0 };
 
   for (const rawPart of acceptHeader.split(",")) {
     const [rawType, ...params] = rawPart.trim().split(";");
     const type = rawType.trim().toLowerCase();
-    if (type !== "text/markdown" && type !== "text/html") continue;
+    if (!type) continue;
 
-    let q = 1;
-    for (const param of params) {
-      const [key, val] = param.trim().split("=");
-      if (key?.toLowerCase() === "q" && val !== undefined) {
-        const parsed = Number.parseFloat(val);
-        if (!Number.isNaN(parsed)) q = parsed;
-      }
+    const q = parseQuality(params);
+    if (type === "text/markdown") {
+      if (q > mdQuality) mdQuality = q;
+      continue;
     }
 
-    if (type === "text/markdown" && q > mdQuality) mdQuality = q;
-    if (type === "text/html" && q > htmlQuality) htmlQuality = q;
+    const htmlSpec = type === "text/html" ? 3 : type === "text/*" ? 2 : type === "*/*" ? 1 : 0;
+    if (
+      htmlSpec > htmlBest.spec ||
+      (htmlSpec === htmlBest.spec && htmlSpec > 0 && q > htmlBest.q)
+    ) {
+      htmlBest = { spec: htmlSpec, q };
+    }
   }
 
-  return mdQuality > 0 && mdQuality >= htmlQuality;
+  if (mdQuality <= 0) return false;
+  if (mdQuality > htmlBest.q) return true;
+  if (mdQuality < htmlBest.q) return false;
+  return htmlBest.spec < 3;
 }
 
 export function resolveMarkdownAssetPath(pathname) {

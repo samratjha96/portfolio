@@ -44,13 +44,13 @@ export const PROFILE = {
     sameAs: "https://en.wikipedia.org/wiki/Nvidia",
   },
   summary:
-    "Senior AI Engineer at NVIDIA with 7+ years architecting large-scale distributed systems at AWS, NVIDIA, and Appian. Builds long-horizon AI agents, cloud infrastructure, and developer tools, and advises businesses on practical AI automation.",
+    "Senior AI Engineer at NVIDIA with 7+ years architecting large-scale distributed systems across NVIDIA, AWS, and Appian. Builds long-horizon AI agents, cloud infrastructure, and developer tools, and advises businesses on practical AI automation.",
   description:
-    "AI engineer at NVIDIA, 7+ years architecting large-scale distributed systems at AWS. Portfolio, technical blog, and infrastructure projects.",
+    "Senior AI Engineer at NVIDIA with 7+ years building large-scale distributed systems across NVIDIA, AWS, and Appian. Portfolio, technical blog, and projects.",
   ogDescription:
-    "AI engineer at NVIDIA, backed by 7+ years architecting large-scale distributed systems at AWS. Explore my portfolio and technical blog.",
+    "Senior AI Engineer at NVIDIA with 7+ years building large-scale distributed systems across NVIDIA, AWS, and Appian. Explore my portfolio and technical blog.",
   twitterDescription:
-    "AI engineer at NVIDIA, backed by 7+ years architecting large-scale systems at AWS. Portfolio & technical blog.",
+    "Senior AI Engineer at NVIDIA. 7+ years building distributed systems across NVIDIA, AWS, and Appian. Portfolio and technical blog.",
   keywords: [
     "Samrat Jha",
     "AI Engineer",
@@ -356,23 +356,6 @@ export const AI_CONSULTING = {
   ],
   guarantee:
     "By the end of Week 1, at least one working automation is deployed and running in your systems with accuracy checks built in, or you pay nothing.",
-  faqs: [
-    {
-      question: "What is included in the AI Clarity Sprint?",
-      answer:
-        "The 4-week engagement covers a 2-hour operations audit and your first deployed automation in Week 1, a tool blueprint in Week 2, a prioritized 90-day implementation roadmap in Week 3, and implementation kickoff plus 30 days of Slack support in Week 4+.",
-    },
-    {
-      question: "What is the Week 1 guarantee?",
-      answer:
-        "At least one working automation is deployed and running in your systems with accuracy checks built in by the end of Week 1, or you pay nothing.",
-    },
-    {
-      question: "Do you take affiliate kickbacks for recommending AI tools?",
-      answer:
-        "No. Tool recommendations are independent and based on real cost analysis for your operations, with no affiliate kickbacks.",
-    },
-  ],
 };
 
 export const LEARN_WORKSHOPS = {
@@ -393,80 +376,39 @@ export const LEARN_WORKSHOPS = {
     "Small business owners and solo operators managing clients, schedules, or finances",
     "Teams starting to adopt AI",
   ],
-  faqs: [
-    {
-      question: "Do I need a technical background to attend the AI workshops?",
-      answer:
-        "No. The workshops are designed for non-technical professionals, small business owners, and anyone curious about applying AI to everyday work.",
-    },
-    {
-      question: "How much do the workshops cost and where are they held?",
-      answer:
-        "The workshops are free and held in Arlington, VA, with no sponsored tools and nothing sold during the session.",
-    },
-    {
-      question: "What will I walk away with after a session?",
-      answer:
-        "You leave with at least one manual task automated on your own device during the session, a practical map of AI tools beyond ChatGPT, and concrete examples for your work.",
-    },
-  ],
 };
-
-function buildFaqSchema(faqs) {
-  return {
-    "@type": "FAQPage",
-    mainEntity: faqs.map(({ question, answer }) => ({
-      "@type": "Question",
-      name: question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: answer,
-      },
-    })),
-  };
-}
 
 export function buildAiSchema() {
   return {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Service",
-        name: AI_CONSULTING.headline,
-        serviceType: AI_CONSULTING.title,
-        url: `${SITE_URL}${AI_CONSULTING.path}`,
-        description: AI_CONSULTING.summary,
-        provider: {
-          "@type": "Person",
-          "@id": PERSON_ID,
-          name: PROFILE.name,
-          url: `${SITE_URL}/`,
-        },
-      },
-      buildFaqSchema(AI_CONSULTING.faqs),
-    ],
+    "@type": "Service",
+    name: AI_CONSULTING.headline,
+    serviceType: AI_CONSULTING.title,
+    url: `${SITE_URL}${AI_CONSULTING.path}`,
+    description: AI_CONSULTING.summary,
+    provider: {
+      "@type": "Person",
+      "@id": PERSON_ID,
+      name: PROFILE.name,
+      url: `${SITE_URL}/`,
+    },
   };
 }
 
 export function buildLearnSchema() {
   return {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Course",
-        name: LEARN_WORKSHOPS.title,
-        url: `${SITE_URL}${LEARN_WORKSHOPS.path}`,
-        description: LEARN_WORKSHOPS.summary,
-        isAccessibleForFree: true,
-        provider: {
-          "@type": "Person",
-          "@id": PERSON_ID,
-          name: PROFILE.name,
-          url: `${SITE_URL}/`,
-        },
-      },
-      buildFaqSchema(LEARN_WORKSHOPS.faqs),
-    ],
+    "@type": "Course",
+    name: LEARN_WORKSHOPS.title,
+    url: `${SITE_URL}${LEARN_WORKSHOPS.path}`,
+    description: LEARN_WORKSHOPS.summary,
+    isAccessibleForFree: true,
+    provider: {
+      "@type": "Person",
+      "@id": PERSON_ID,
+      name: PROFILE.name,
+      url: `${SITE_URL}/`,
+    },
   };
 }
 

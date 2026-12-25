@@ -40,7 +40,31 @@ function escapeXml(value) {
     .replace(/'/g, "&apos;");
 }
 
+function isShallowGitRepo() {
+  try {
+    const shallow = execFileSync("git", ["rev-parse", "--is-shallow-repository"], {
+      cwd: ROOT_DIR,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (shallow === "true") return true;
+    const count = Number(
+      execFileSync("git", ["rev-list", "--count", "HEAD"], {
+        cwd: ROOT_DIR,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim()
+    );
+    return !Number.isFinite(count) || count <= 1;
+  } catch {
+    return true;
+  }
+}
+
+const SHALLOW_REPO = isShallowGitRepo();
+
 function getGitLastMod(relativePaths) {
+  if (SHALLOW_REPO) return null;
   const paths = Array.isArray(relativePaths) ? relativePaths : [relativePaths];
   try {
     const output = execFileSync("git", ["log", "-1", "--format=%cs", "--", ...paths], {
@@ -96,7 +120,9 @@ function loadPosts() {
     const gitLastMod = getGitLastMod(relativePath);
     const dateIso = fm.date && /^\d{4}-\d{2}-\d{2}$/.test(fm.date) ? fm.date : null;
     const updatedIso = fm.updated && /^\d{4}-\d{2}-\d{2}$/.test(fm.updated) ? fm.updated : null;
-    const lastmod = updatedIso || gitLastMod || dateIso;
+    const verifiedModified =
+      updatedIso || (gitLastMod && (!dateIso || gitLastMod > dateIso) ? gitLastMod : null);
+    const lastmod = verifiedModified || dateIso;
 
     return {
       slug,
@@ -107,16 +133,13 @@ function loadPosts() {
       date: fm.date || "",
       updated: fm.updated || "",
       tags: Array.isArray(fm.tags) ? fm.tags : [],
+      verifiedModified,
       lastmod,
       markdown,
     };
   });
 
   return posts.sort((a, b) => new Date(b.date) - new Date(a.date));
-}
-
-function formatFaqMarkdown(faqs) {
-  return faqs.map(({ question, answer }) => `### ${question}\n\n${answer}`).join("\n\n");
 }
 
 function formatProjectLines() {
@@ -262,10 +285,6 @@ ${weeks}
 ## Guarantee
 
 ${AI_CONSULTING.guarantee}
-
-## FAQ
-
-${formatFaqMarkdown(AI_CONSULTING.faqs)}
 `;
 }
 
@@ -289,10 +308,6 @@ ${takeaways}
 ## Who It's For
 
 ${audience}
-
-## FAQ
-
-${formatFaqMarkdown(LEARN_WORKSHOPS.faqs)}
 `;
 }
 
@@ -474,8 +489,8 @@ function buildJsonFeed(posts) {
           summary: post.description,
           content_text: post.markdown,
           ...(toIsoDate(post.date) ? { date_published: toIsoDate(post.date) } : {}),
-          ...(toIsoDate(post.updated || post.lastmod)
-            ? { date_modified: toIsoDate(post.updated || post.lastmod) }
+          ...(toIsoDate(post.verifiedModified)
+            ? { date_modified: toIsoDate(post.verifiedModified) }
             : {}),
           tags: post.tags,
         })),
@@ -506,6 +521,14 @@ function buildHeadersFile(posts) {
     "Content-Signal": CONTENT_SIGNAL,
   });
 
+  const mdPaths = [
+    "/index.md",
+    "/blog/index.md",
+    `${AI_CONSULTING.path}index.md`,
+    `${LEARN_WORKSHOPS.path}index.md`,
+    ...posts.map((post) => `/blog/${post.slug}/index.md`),
+  ];
+
   const blocks = [
     formatHeaderBlock("/", pageHeaders("/index.md")),
     formatHeaderBlock("/blog/", pageHeaders("/blog/index.md")),
@@ -514,10 +537,12 @@ function buildHeadersFile(posts) {
     ),
     formatHeaderBlock(AI_CONSULTING.path, pageHeaders(`${AI_CONSULTING.path}index.md`, false)),
     formatHeaderBlock(LEARN_WORKSHOPS.path, pageHeaders(`${LEARN_WORKSHOPS.path}index.md`, false)),
-    formatHeaderBlock("/*.md", {
-      "Content-Type": "text/markdown; charset=utf-8",
-      Vary: "Accept",
-    }),
+    ...mdPaths.map((mdPath) =>
+      formatHeaderBlock(mdPath, {
+        "Content-Type": "text/markdown; charset=utf-8",
+        Vary: "Accept",
+      })
+    ),
     formatHeaderBlock("/llms.txt", { "Content-Type": "text/markdown; charset=utf-8" }),
     formatHeaderBlock("/llms-full.txt", { "Content-Type": "text/markdown; charset=utf-8" }),
     formatHeaderBlock("/rss.xml", { "Content-Type": "application/rss+xml; charset=utf-8" }),
