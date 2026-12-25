@@ -23,14 +23,32 @@ const app = (
 // Suspense markers in the snapshot, so it renders fresh and React replaces the markup.
 const { pathname } = window.location;
 const post = getPost(pathname.match(/^\/blog\/([^/]+)/)?.[1]);
+const isPrerenderedBlog =
+  pathname.startsWith("/blog/") && rootElement.dataset.prerenderedRoute === pathname;
 
-(post ? loadPostContent(post) : Promise.resolve()).finally(() => {
-  if (pathname.startsWith("/blog/") && rootElement.dataset.prerenderedRoute === pathname) {
-    hydrateRoot(rootElement, app);
-  } else {
-    // createRoot does not adopt prerendered route metadata. React 19 owns the
-    // replacement tags so they are also removed when navigating to another route.
-    document.head.querySelectorAll("[data-prerendered-meta]").forEach((tag) => tag.remove());
-    createRoot(rootElement).render(app);
-  }
-});
+const mountFresh = () => {
+  // createRoot does not adopt prerendered route metadata. React 19 owns the
+  // replacement tags so they are also removed when navigating to another route.
+  document.head.querySelectorAll("[data-prerendered-meta]").forEach((tag) => tag.remove());
+  createRoot(rootElement).render(app);
+};
+
+if (post) {
+  loadPostContent(post).then(
+    () => {
+      if (isPrerenderedBlog) {
+        hydrateRoot(rootElement, app);
+      } else {
+        mountFresh();
+      }
+    },
+    () => {
+      // Preserve the readable prerendered article and head metadata when the chunk fails.
+      if (!isPrerenderedBlog) mountFresh();
+    }
+  );
+} else if (isPrerenderedBlog) {
+  hydrateRoot(rootElement, app);
+} else {
+  mountFresh();
+}

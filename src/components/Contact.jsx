@@ -15,6 +15,10 @@ class EarthBoundary extends React.Component {
     return { failed: true };
   }
 
+  componentDidCatch() {
+    this.props.onError?.();
+  }
+
   render() {
     return this.state.failed ? null : this.props.children;
   }
@@ -31,9 +35,11 @@ const Contact = () => {
   const [loading, setLoading] = useState(false);
   const [sentEmail, setSentEmail] = useState(false);
   const [showEarth, setShowEarth] = useState(false);
+  const [earthFailed, setEarthFailed] = useState(false);
   const earthHost = useRef(null);
 
   useEffect(() => {
+    if (!earthHost.current) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -86,7 +92,7 @@ const Contact = () => {
     <div className="xl:mt-12 xl:flex-row flex-col-reverse flex gap-10 overflow-hidden">
       <motion.div
         variants={slideIn("left", "tween", 0.2, 1)}
-        className="flex-[0.75] bg-black-100 p-8 rounded-2xl"
+        className={`${earthFailed ? "flex-1" : "flex-[0.75]"} bg-black-100 p-8 rounded-2xl`}
       >
         <p className={styles.sectionSubText}>Get in touch</p>
         <h3 className={styles.sectionHeadText}>Contact.</h3>
@@ -150,15 +156,17 @@ const Contact = () => {
         </form>
       </motion.div>
 
-      <motion.div
-        ref={earthHost}
-        variants={slideIn("right", "tween", 0.2, 1)}
-        className="relative xl:flex-1 xl:h-auto md:h-[550px] h-[350px]"
-      >
-        <EarthBoundary>
-          <Suspense fallback={null}>{showEarth && <EarthCanvas />}</Suspense>
-        </EarthBoundary>
-      </motion.div>
+      {!earthFailed && (
+        <motion.div
+          ref={earthHost}
+          variants={slideIn("right", "tween", 0.2, 1)}
+          className="relative xl:flex-1 xl:h-auto md:h-[550px] h-[350px]"
+        >
+          <EarthBoundary onError={() => setEarthFailed(true)}>
+            <Suspense fallback={null}>{showEarth && <EarthCanvas />}</Suspense>
+          </EarthBoundary>
+        </motion.div>
+      )}
     </div>
   );
 };
