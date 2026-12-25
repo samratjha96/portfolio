@@ -5,12 +5,39 @@ export const SITE_URL = "https://www.samratjha.com";
 export const PERSON_ID = `${SITE_URL}/#person`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const SOCIAL_IMAGE = `${SITE_URL}/personalLogo.png`;
+export const CONTENT_SIGNAL = "ai-train=yes, search=yes, ai-input=yes";
+
+export function buildDiscoveryLinkHeader(markdownHref, { includeFeeds = true } = {}) {
+  const links = ['</llms.txt>; rel="describedby"; type="text/markdown"'];
+  if (markdownHref) {
+    links.push(`<${markdownHref}>; rel="alternate"; type="text/markdown"`);
+  }
+  links.push('</sitemap.xml>; rel="sitemap"; type="application/xml"');
+  if (includeFeeds) {
+    links.push('</rss.xml>; rel="alternate"; type="application/rss+xml"');
+    links.push('</feed.json>; rel="alternate"; type="application/feed+json"');
+  }
+  return links.join(", ");
+}
+
+export const BLOG_META = {
+  title: "Blog | Samrat Jha",
+  feedTitle: "Samrat Jha | Blog",
+  url: `${SITE_URL}/blog/`,
+  description:
+    "Technical blog posts on AI, infrastructure, web development, and software engineering by Samrat Jha.",
+};
 
 export const PROFILE = {
   name: "Samrat Jha",
   siteName: "Samrat Jha Portfolio",
   title: "Samrat Jha | AI Engineer & Infrastructure Architect",
   jobTitle: "Senior AI Engineer",
+  tagline: "I help teams build AI systems that work beyond the demo.",
+  bio: [
+    "I am a Senior AI Engineer at NVIDIA. I build the systems that make AI practical across the company: fast, economical, and dependable at scale.",
+    "Before NVIDIA, I spent four years at AWS Outposts building hybrid cloud infrastructure for low-latency, mission-critical workloads. I designed globally deployed distributed systems where reliability, privacy, and operational discipline were essential. I now apply that foundation to model routers, evaluation platforms, ambient agents, and software factories.",
+  ],
   employer: {
     name: "NVIDIA",
     url: "https://www.nvidia.com/",
@@ -329,6 +356,23 @@ export const AI_CONSULTING = {
   ],
   guarantee:
     "By the end of Week 1, at least one working automation is deployed and running in your systems with accuracy checks built in, or you pay nothing.",
+  faqs: [
+    {
+      question: "What is included in the AI Clarity Sprint?",
+      answer:
+        "The 4-week engagement covers a 2-hour operations audit and your first deployed automation in Week 1, a tool blueprint in Week 2, a prioritized 90-day implementation roadmap in Week 3, and implementation kickoff plus 30 days of Slack support in Week 4+.",
+    },
+    {
+      question: "What is the Week 1 guarantee?",
+      answer:
+        "At least one working automation is deployed and running in your systems with accuracy checks built in by the end of Week 1, or you pay nothing.",
+    },
+    {
+      question: "Do you take affiliate kickbacks for recommending AI tools?",
+      answer:
+        "No. Tool recommendations are independent and based on real cost analysis for your operations, with no affiliate kickbacks.",
+    },
+  ],
 };
 
 export const LEARN_WORKSHOPS = {
@@ -349,7 +393,82 @@ export const LEARN_WORKSHOPS = {
     "Small business owners and solo operators managing clients, schedules, or finances",
     "Teams starting to adopt AI",
   ],
+  faqs: [
+    {
+      question: "Do I need a technical background to attend the AI workshops?",
+      answer:
+        "No. The workshops are designed for non-technical professionals, small business owners, and anyone curious about applying AI to everyday work.",
+    },
+    {
+      question: "How much do the workshops cost and where are they held?",
+      answer:
+        "The workshops are free and held in Arlington, VA, with no sponsored tools and nothing sold during the session.",
+    },
+    {
+      question: "What will I walk away with after a session?",
+      answer:
+        "You leave with at least one manual task automated on your own device during the session, a practical map of AI tools beyond ChatGPT, and concrete examples for your work.",
+    },
+  ],
 };
+
+function buildFaqSchema(faqs) {
+  return {
+    "@type": "FAQPage",
+    mainEntity: faqs.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: answer,
+      },
+    })),
+  };
+}
+
+export function buildAiSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        name: AI_CONSULTING.headline,
+        serviceType: AI_CONSULTING.title,
+        url: `${SITE_URL}${AI_CONSULTING.path}`,
+        description: AI_CONSULTING.summary,
+        provider: {
+          "@type": "Person",
+          "@id": PERSON_ID,
+          name: PROFILE.name,
+          url: `${SITE_URL}/`,
+        },
+      },
+      buildFaqSchema(AI_CONSULTING.faqs),
+    ],
+  };
+}
+
+export function buildLearnSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Course",
+        name: LEARN_WORKSHOPS.title,
+        url: `${SITE_URL}${LEARN_WORKSHOPS.path}`,
+        description: LEARN_WORKSHOPS.summary,
+        isAccessibleForFree: true,
+        provider: {
+          "@type": "Person",
+          "@id": PERSON_ID,
+          name: PROFILE.name,
+          url: `${SITE_URL}/`,
+        },
+      },
+      buildFaqSchema(LEARN_WORKSHOPS.faqs),
+    ],
+  };
+}
 
 export function buildHomeSchema() {
   return {

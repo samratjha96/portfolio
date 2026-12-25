@@ -6,6 +6,7 @@ import { createServer } from "http";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "fs";
 import { join, dirname, resolve, sep } from "path";
 import { fileURLToPath } from "url";
+import { SITE_URL } from "../src/data/site.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = resolve(__dirname, "../dist");
@@ -146,13 +147,13 @@ async function checkHead(page, route, html = null) {
 
   if (duplicates.length)
     throw new Error(`Duplicate metadata on ${route}: ${duplicates.join(", ")}`);
-  const expected = route === "/404.html" ? [] : [`https://www.samratjha.com${route}`];
+  const expected = route === "/404.html" ? [] : [`${SITE_URL}${route}`];
   if (canonical.length !== expected.length || canonical[0] !== expected[0]) {
     throw new Error(
       `Prerender canonical mismatch on ${route}: expected [${expected}], got [${canonical}]`
     );
   }
-  const expectedMd = route === "/404.html" ? [] : [`https://www.samratjha.com${route}index.md`];
+  const expectedMd = route === "/404.html" ? [] : [`${SITE_URL}${route}index.md`];
   if (markdownAlternates.length !== expectedMd.length || markdownAlternates[0] !== expectedMd[0]) {
     throw new Error(
       `Markdown alternate mismatch on ${route}: expected [${expectedMd}], got [${markdownAlternates}]`
@@ -168,6 +169,7 @@ async function checkHead(page, route, html = null) {
 
 function checkGeneratedArtifacts() {
   const required = [
+    "robots.txt",
     "sitemap.xml",
     "llms.txt",
     "llms-full.txt",

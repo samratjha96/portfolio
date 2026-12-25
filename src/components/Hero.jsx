@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router";
 import { styles } from "../styles";
+import { PROFILE } from "../data/site";
 import DitherText from "./DitherText";
 import Rack from "./rack/Rack";
 
@@ -18,12 +19,10 @@ const Hero = () => {
                 <br />
                 <DitherText text="Jha" dotScale={2} />
               </h1>
-              <p className={`${styles.heroSubText} mt-5`}>
-                I help teams build AI systems that work beyond the demo.
-              </p>
+              <p className={`${styles.heroSubText} mt-5`}>{PROFILE.tagline}</p>
               <div className="mt-8 flex flex-wrap gap-x-8 gap-y-4 text-[15px] font-semibold">
                 <a
-                  href="https://cal.com/samrat-jha-akdwhz"
+                  href={PROFILE.bookingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white underline decoration-[#915eff] decoration-2 underline-offset-8 hover:text-[#dfd9ff]"
@@ -36,17 +35,8 @@ const Hero = () => {
               </div>
             </div>
             <div className="max-w-2xl text-[16px] leading-8 sm:text-[18px]">
-              <p className="text-[#dfd9ff]">
-                I am a Senior AI Engineer at NVIDIA. I build the systems that make AI practical
-                across the company: fast, economical, and dependable at scale.
-              </p>
-              <p className="mt-5 text-secondary">
-                Before NVIDIA, I spent four years at AWS Outposts building hybrid cloud
-                infrastructure for low-latency, mission-critical workloads. I designed globally
-                deployed distributed systems where reliability, privacy, and operational discipline
-                were essential. I now apply that foundation to model routers, evaluation platforms,
-                ambient agents, and software factories.
-              </p>
+              <p className="text-[#dfd9ff]">{PROFILE.bio[0]}</p>
+              <p className="mt-5 text-secondary">{PROFILE.bio[1]}</p>
             </div>
           </div>
         </div>
