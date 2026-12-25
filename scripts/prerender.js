@@ -4,11 +4,12 @@
 import puppeteer from "puppeteer";
 import { createServer } from "http";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "fs";
-import { join, dirname } from "path";
+import { join, dirname, resolve, sep } from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DIST_DIR = join(__dirname, "../dist");
+const DIST_DIR = resolve(__dirname, "../dist");
+const HOST = "127.0.0.1";
 const PORT = 45678;
 
 // Get blog slugs from the posts directory
@@ -27,12 +28,30 @@ const routes = ["/", "/blog/", ...getBlogSlugs().map((slug) => `/blog/${slug}/`)
 // Simple static file server. Keep the un-prerendered index.html in memory so
 // writing dist/index.html for "/" does not pollute subsequent SPA routes.
 function startServer(indexTemplate) {
-  return new Promise((resolve) => {
+  return new Promise((resolveServer) => {
     const server = createServer((req, res) => {
-      let filePath = join(DIST_DIR, req.url === "/" ? "index.html" : req.url);
+      let decodedPath;
+      try {
+        const url = new URL(req.url || "/", `http://${HOST}:${PORT}`);
+        decodedPath = decodeURIComponent(url.pathname);
+      } catch {
+        res.statusCode = 400;
+        res.end("Bad request");
+        return;
+      }
+
+      const filePath = resolve(
+        DIST_DIR,
+        decodedPath === "/" ? "index.html" : decodedPath.replace(/^\/+/, "")
+      );
+      if (filePath !== DIST_DIR && !filePath.startsWith(DIST_DIR + sep)) {
+        res.statusCode = 403;
+        res.end("Forbidden");
+        return;
+      }
 
       // For SPA routes, serve the clean Vite index.html template
-      if (req.url === "/" || !existsSync(filePath) || !filePath.includes(".")) {
+      if (decodedPath === "/" || !existsSync(filePath) || !filePath.includes(".")) {
         res.setHeader("Content-Type", "text/html");
         res.end(indexTemplate);
         return;
@@ -60,7 +79,7 @@ function startServer(indexTemplate) {
       }
     });
 
-    server.listen(PORT, () => resolve(server));
+    server.listen(PORT, HOST, () => resolveServer(server));
   });
 }
 
@@ -127,7 +146,7 @@ async function prerender() {
       page.on("request", (req) => {
         const type = req.resourceType();
         if (
-          !req.url().startsWith(`http://localhost:${PORT}`) ||
+          !req.url().startsWith(`http://${HOST}:${PORT}`) ||
           ["image", "font", "media"].includes(type)
         ) {
           req.abort();
@@ -136,7 +155,7 @@ async function prerender() {
         }
       });
 
-      await page.goto(`http://localhost:${PORT}${route}`, {
+      await page.goto(`http://${HOST}:${PORT}${route}`, {
         waitUntil: "networkidle0",
         timeout: 30000,
       });

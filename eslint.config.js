@@ -49,6 +49,6 @@ export default [
     },
   },
   {
-    ignores: ["dist/", ".wrenwork/"],
+    ignores: ["dist/"],
   },
 ];

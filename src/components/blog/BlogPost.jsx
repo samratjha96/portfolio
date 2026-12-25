@@ -78,10 +78,27 @@ const PostPage = ({ post }) => {
   const canonicalUrl = `${SITE_URL}/blog/${post.slug}/`;
   // Preloaded by main.jsx on a direct visit; fetched here after client-side navigation.
   const [content, setContent] = useState(() => getLoadedContent(post));
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    if (!content) loadPostContent(post).then(setContent);
-  }, [content, post]);
+    if (content) return;
+    let active = true;
+    loadPostContent(post).then(
+      (mod) => {
+        if (active) {
+          setLoadFailed(false);
+          setContent(mod);
+        }
+      },
+      () => {
+        if (active) setLoadFailed(true);
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [content, post, retryCount]);
 
   const Content = content?.default;
   const morePosts = posts.filter((other) => other.slug !== post.slug).slice(0, MORE_POSTS);
@@ -171,6 +188,23 @@ const PostPage = ({ post }) => {
                 ))}
               </section>
             </div>
+          </div>
+        )}
+
+        {!Content && loadFailed && (
+          <div className="not-found">
+            <p className="mono">Failed to load this post.</p>
+            <p className="label mono">
+              <button
+                type="button"
+                onClick={() => {
+                  setLoadFailed(false);
+                  setRetryCount((n) => n + 1);
+                }}
+              >
+                Retry
+              </button>
+            </p>
           </div>
         )}
       </BlogLayout>
